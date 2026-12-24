@@ -38,7 +38,7 @@ export async function ingest(env,fetcher=fetch){
  const result=await db.batch(commands);if(!result.every(x=>x.success))throw Error('Catalog revision not committed');return {revision:rev,rows:rows.length};
 }
 export default {
- async scheduled(_controller,env,ctx){ctx.waitUntil(ingest(env));},
+ async scheduled(controller,env,ctx){if((controller.scheduledTime??Date.now())>=Date.parse('2027-01-10T21:00:00Z'))return;ctx.waitUntil(ingest(env));},
  async fetch(request,env){
   const u=new URL(request.url),headers={'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*','Cache-Control':'public,max-age=60','X-Content-Type-Options':'nosniff'};
   if(u.pathname!=='/catalog')return new Response(JSON.stringify({error:'Not found'}),{status:404,headers});
