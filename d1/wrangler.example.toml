@@ -1,0 +1,9 @@
+name = "winter-plans-catalog"
+main = "worker.mjs"
+compatibility_date = "2026-12-24"
+workers_dev = true
+[[d1_databases]]
+binding = "CATALOG"
+database_name = "winter-plans-catalog"
+# Replace only with ID of the new, verified free public-catalog D1 database.
+database_id = "REPLACE_WITH_DATABASE_ID"

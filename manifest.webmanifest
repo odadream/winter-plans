@@ -1,0 +1,6 @@
+{
+  "id":"./","name":"Зимние планы · Москва","short_name":"Зимние планы",
+  "description":"Семейные каникулы · Москва и область","lang":"ru",
+  "start_url":"./","scope":"./","display":"standalone","background_color":"#f6f8fc","theme_color":"#235fd6",
+  "icons":[{"src":"./assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"./assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+}
