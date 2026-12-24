@@ -44,10 +44,10 @@ const stamp=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:
 async function refreshEvents(){
  if(isRefreshing)return;isRefreshing=true;let msg=$('sync'),button=$('refresh-events');if(button)button.disabled=true;msg.textContent='Обновляем афишу…';
  try{
-  let result,remote=false;
   const endpoint=window.WINTER_CONFIG?.catalogEndpoint;
-  if(endpoint&&safeLink(endpoint))try{const res=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(6000),credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('HTTP '+res.status);const obj=await res.json();if(obj.schema!==1||!Array.isArray(obj.events))throw Error('Некорректный каталог');result=obj;remote=true}catch{}
-  if(!result){const res=await fetch('./data/catalog.json',{cache:'no-cache'});if(!res.ok)throw Error('HTTP '+res.status);result=await res.json()}
+  const fetchCatalog=async(url,remote)=>{const res=await fetch(url,{cache:remote?'no-store':'no-cache',signal:AbortSignal.timeout(6000),credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('HTTP '+res.status);const obj=await res.json();if(obj.schema!==1||!Array.isArray(obj.events)||!obj.events.length||!Number.isFinite(Date.parse(obj.updated_at)))throw Error('Некорректный каталог');return {result:obj,remote}};
+  const candidates=await Promise.allSettled([fetchCatalog('./data/catalog.json',false),...(endpoint&&safeLink(endpoint)?[fetchCatalog(endpoint,true)]:[])]);const valid=candidates.filter(x=>x.status==='fulfilled').map(x=>x.value).sort((a,b)=>Date.parse(b.result.updated_at)-Date.parse(a.result.updated_at)||Number(b.remote)-Number(a.remote));
+  if(!valid.length)throw Error('Нет доступного каталога');const {result,remote}=valid[0];
   if(result.schema!==1)throw Error('Версия каталога не поддерживается');const incomingStamp=Date.parse(result.updated_at);if(!Number.isFinite(incomingStamp))throw Error('Нет даты каталога');if(loaded&&incomingStamp<lastSync){msg.textContent='Сохранена более свежая афиша · '+data.filter(Boolean).length+' событий · данные '+stamp(lastSync)+' МСК';return}const rows=result.events,changed=!loaded||JSON.stringify(rows)!==JSON.stringify(data.filter(Boolean));setRecords(rows);lastSync=incomingStamp;
   try{localStorage.setItem(snapshotKey,JSON.stringify({time:lastSync,rows}))}catch{}
   msg.textContent=(navigator.onLine?(remote?'Афиша D1':'Афиша'):'Офлайн · сохранённая афиша')+' · '+rows.length+' событий · данные '+stamp(lastSync)+' МСК';if(changed)render();

@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
   const ctx=await browser.newContext({viewport,acceptDownloads:true,isMobile:viewport.width<500,hasTouch:viewport.width<500});await ctx.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(url);await page.waitForFunction(n=>document.querySelector('#sync')?.textContent.includes(n+' событий'),expected);
   assert.equal(await page.evaluate(()=>data.filter(Boolean).length),expected);
-  assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.0.0');
+  assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.0.1');
   // Venue groups rather than duplicated cards; open museum group.
   const venue=page.locator('details.venue-group').filter({hasText:'Новорязанская'}).first();await venue.waitFor();await venue.locator('summary').click();
   assert.ok(await venue.locator('.session-list').count()>0);assert.ok((await venue.innerText()).includes('Маршрут по истории'));
