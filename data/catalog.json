@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "Публичные афиши зимних каникул · Москва и область",
-  "updated_at": "2026-12-26T15:09:06.391Z",
+  "updated_at": "2026-12-27T06:11:28.919Z",
   "events": [
     {
       "id": 0,
@@ -136,7 +136,7 @@
       "checked_at": "2026-12-22T06:09:54.064Z",
       "confirmed": false,
       "schedule_type": "unknown",
-      "notes": "Обычные воскресные часы 10:00–18:00, касса до 17:30. Взрослый билет 600 ₽, льготный 300 ₽, дети до 7 лет бесплатно. Интерактивы оплачиваются отдельно. https://tickets.mos.ru/widget/list?agent_id=museum151",
+      "notes": "Обычные часы 10:00–18:00, касса до 17:30, взрослый 600 ₽, дети до 7 лет бесплатно. Музей официально сообщает: 31.12 и 01.01 закрыт, 2–10 января обычный режим. Интерактивные зоны отдельно. https://www.darwinmuseum.ru/projects/constant-exp/info/",
       "updated_at": "2026-12-22 06:09:54"
     },
     {
@@ -163,9 +163,9 @@
       "crowd": "moderate",
       "transit": "м. ВДНХ",
       "source": "https://kulibinpro.ru/master-klass-na-vdnh-po-robototekhnike",
-      "photo_url": null,
-      "photo_source": null,
-      "photo_kind": null,
+      "photo_url": "https://static.tildacdn.com/tild3738-3539-4134-b138-626638326363/kp3.jpg",
+      "photo_source": "https://kulibinpro.ru/master-klass-na-vdnh-po-robototekhnike",
+      "photo_kind": "venue",
       "verification_status": "partial",
       "checked_at": "2026-12-22T06:12:23.022Z",
       "confirmed": false,
@@ -572,7 +572,12 @@
       "notes": "2–10 января музей открыт с 11:00 до 20:00. Взрослый билет 300 ₽, дети до 6 лет включительно бесплатно, до 14 лет со взрослым.",
       "updated_at": "2026-12-21 08:08:23",
       "range_start": "2027-01-02",
-      "range_end": "2027-01-10"
+      "range_end": "2027-01-10",
+      "latitude": 55.831975,
+      "longitude": 37.622819,
+      "location_source": "https://yandex.com/maps/213/moscow/house/Z04YcAViQUQOQFtvfXRycHVkYA%3D%3D/",
+      "location_precision": "venue",
+      "schedule_type": "opening_hours"
     },
     {
       "id": 20,
@@ -727,9 +732,9 @@
       "crowd": "high",
       "transit": "м. ЦСКА, ТРЦ Авиапарк",
       "source": "https://hellopark-avk.ru/",
-      "photo_url": null,
-      "photo_source": null,
-      "photo_kind": null,
+      "photo_url": "https://static.tildacdn.com/tild3030-6664-4163-a434-383235653337/attraction_hellopark.jpeg",
+      "photo_source": "https://hellopark-avk.ru/installations",
+      "photo_kind": "venue",
       "verification_status": "partial",
       "checked_at": "2026-12-22T06:12:18.965Z",
       "confirmed": false,
@@ -745,13 +750,13 @@
       "start": null,
       "end": null,
       "place": "Национальный центр «Россия», павильон №7, Краснопресненская наб., 14",
-      "description": "Выставка о традициях народов России: интерактивные экспозиции, ремёсла, музыка и культурные программы.",
+      "description": "Интерактивная выставка о традициях восьми регионов: девять танцующих промышленных роботов, панорамный кинотеатр с 28-метровым экраном, волчок с управлением жестами, ремёсла.",
       "age": "Для всей семьи",
       "price3": 0,
       "price4": 0,
       "technology": true,
       "family": true,
-      "registration": "Бесплатно, проверьте предварительную регистрацию у НЦ «Россия»; отдельный слот не подтверждён.",
+      "registration": "Вход свободный; на экскурсию требуется предварительная регистрация. Слоты уточнить у организатора.",
       "crowd": "high",
       "transit": "Метро Выставочная / Деловой центр",
       "source": "https://russia.ru/news/xorovodu-vse-vozrasty-pokorny-gosti-nc-rossiia-o-glavnoi-vystavke-etoi-zimy",
@@ -759,7 +764,12 @@
       "confirmed": false,
       "notes": "Общий танец в 12:00 и 16:00, не время экскурсии. Вход свободный, на экскурсию регистрация; обычные часы 10:00–20:00.",
       "updated_at": "2026-12-21 08:10:59",
-      "schedule_type": "unknown"
+      "schedule_type": "unknown",
+      "verification_status": "partial",
+      "latitude": 55.751975,
+      "longitude": 37.545303,
+      "location_source": "https://yandex.com/maps/213/moscow/house/krasnopresnenskaya_naberezhnaya_14/Z04YcwNlSkUEQFtvfXt0cHVkYA%3D%3D/inside/",
+      "location_precision": "area"
     },
     {
       "id": 26,
@@ -771,18 +781,28 @@
       "place": "Музей Москвы, Зубовский бульвар, 2, стр. 1",
       "description": "Восемь мультимедийных инсталляций: свет, звук и иммерсивные пространства.",
       "age": "0+",
-      "price3": 2400,
-      "price4": 3600,
+      "price3": null,
+      "price4": null,
       "technology": true,
       "family": true,
       "registration": "НАЛИЧИЕ НЕ ПОДТВЕРЖДЕНО · билет онлайн на конкретный сеанс; допуск до 5 минут после начала",
       "crowd": "moderate",
       "transit": "Метро Парк культуры",
       "source": "https://msk.kassir.ru/vystavki/reflections",
-      "photo_url": null,
+      "photo_url": "https://cdn.kassir.ru/msk/poster_630_420/38/380df62d313d28721d0f46dcc34c419f.png",
       "confirmed": true,
-      "notes": "29 декабря сеансы каждые полчаса с 12:00 до 20:00, длительность 50 минут. По билетным источникам от 1 200 ₽, дети до 7 лет бесплатно; условия проверить. Проверено 26.12.2026, 09:05 МСК: 2026-12-29 12:00 — билетный календарь содержит дату, но доступность именно этого времени не подтверждена. https://msk.kassir.ru/vystavki/reflections",
-      "updated_at": "2026-12-21 08:10:43"
+      "notes": "29 декабря сеанс 12:00, длительность выставки 50 минут, вход закрывается через 5 минут после начала, дети до 7 лет бесплатно, билеты только онлайн. Проверено 27.12.2026, 09:05 МСК: билетный календарь содержит дату 29.12, но выбор не подтвердил остаток и тариф конкретного сеанса 12:00; семейные цены ориентировочные. https://msk.kassir.ru/vystavki/reflections#8070842",
+      "updated_at": "2026-12-21 08:10:43",
+      "schedule_type": "session",
+      "verification_status": "partial",
+      "latitude": 55.736427,
+      "longitude": 37.593084,
+      "location_source": "https://yandex.com/maps/213/moscow/house/zubovskiy_bulvar_2s1/Z04Ycw5jSU0DQFtvfXtyd3hhYw%3D%3D/",
+      "location_precision": "venue",
+      "photo_source": "https://msk.kassir.ru/vystavki/reflections",
+      "photo_kind": "event",
+      "min_price3": null,
+      "min_price4": null
     },
     {
       "id": 27,
@@ -815,7 +835,7 @@
       "checked_at": "2026-12-21T08:53:19.541Z",
       "confirmed": true,
       "schedule_type": "session",
-      "notes": "31 декабря, 12:30–13:00, от 700 ₽ за занятие; ребёнок и сопровождающий освобождены от входных билетов. Вход в музей 31 декабря свободный 10:00–15:00, вход до 14:00. https://www.atom.museum/about/news/o-rabote-muzeya-v-dekabre-2026-i-yanvare-2027-goda/ Проверено 26.12.2026, 09:07 МСК: 31 декабря в 12:30 доступен выбор стандартного билета за 700 ₽; остаток не отображается. https://tickets.atom.museum/service/688/?date=1798709400 Повторно проверено 26.12.2026, 18:06 МСК: сеанс 31.12 в 12:30, стандартный билет 700 ₽ доступен, остаток не указан.",
+      "notes": "31 декабря 12:30–13:00. Вход в музей в этот день свободный 10:00–15:00, вход до 14:00. https://www.atom.museum/about/news/o-rabote-muzeya-v-dekabre-2026-i-yanvare-2027-goda/ Проверено 27.12.2026, 09:03 МСК: на билетной странице выбран сеанс 31.12 12:30, стандартный билет 700 ₽ доступен, остаток не указан. https://tickets.atom.museum/service/688/?date=1798709400",
       "updated_at": "2026-12-22 06:09:56"
     },
     {
@@ -849,7 +869,7 @@
       "checked_at": "2026-12-23T18:35:28.295Z",
       "confirmed": true,
       "schedule_type": "session",
-      "notes": "В официальной афише указаны 12:30 и 16:30. Проверено 26.12.2026, 09:05 МСК: 2027-01-04 12:30 — дата в календаре продажи неактивна, остаток не показан, причина неизвестна; отмена или распродажа не подтверждены. https://tickets.atom.museum/service/688/?date=1799055000 Повторно проверено 26.12.2026, 18:06 МСК: 04.01 по-прежнему неактивно, причина неизвестна.",
+      "notes": "В афише указаны 12:30 и 16:30. Проверено 27.12.2026, 09:03 МСК: 04.01 12:30 — дата неактивна в календаре продажи, причина неизвестна, отмена или распродажа не подтверждены. https://tickets.atom.museum/service/688/?date=1799055000",
       "updated_at": "2026-12-23 18:35:28"
     },
     {
@@ -1047,7 +1067,7 @@
       "location_precision": "venue",
       "technology": true,
       "family": true,
-      "registration": "Входной билет; купить онлайн или в кассе, доступность на дату уточнить",
+      "registration": "РАСПРОДАНО · 27 декабря все входные билеты на постоянную экспозицию проданы; другие даты — онлайн или в кассе",
       "crowd": "high",
       "transit": "м. Комсомольская, вход через соседний треугольный павильон за зданием гаража",
       "source": "https://new.mtmuseum.ru/",
@@ -1058,7 +1078,7 @@
       "checked_at": "2026-12-22T06:12:15.603Z",
       "confirmed": false,
       "schedule_type": "unknown",
-      "notes": "Взрослый билет 700 ₽, дети до 7 лет бесплатно, очный студент 450 ₽; касса до 19:00. https://new.mtmuseum.ru/benefits",
+      "notes": "27 декабря 2026, 09:05 МСК: музей официально сообщил о продаже всех входных билетов на постоянную экспозицию 26 и 27 декабря. Это не подтверждает распродажу отдельных мастер-классов или спектаклей. https://www.mtmuseum.ru/ Взрослый 700 ₽, дети до 7 лет бесплатно; льготы https://new.mtmuseum.ru/benefits",
       "updated_at": "2026-12-22 06:12:15"
     },
     {
@@ -1116,7 +1136,12 @@
       "photo_url": null,
       "confirmed": true,
       "notes": "3 января опубликованы 11:00, 13:00 и 15:00. Цена, окончание и наличие мест не опубликованы. Проверено 26.12.2026, 09:05 МСК: 2027-01-03 13:00 — публичное количество свободных мест отсутствует. https://www.museumpereslavl.ru/ru/museum/program/holiday/christmas-holidays/index.html",
-      "updated_at": "2026-12-21 08:08:39"
+      "updated_at": "2026-12-21 08:08:39",
+      "latitude": 56.739782,
+      "longitude": 38.856471,
+      "location_source": "https://urbanplaces.su/ru_yaroslavskaya-oblast/pereslavl-zalesskii/card-70000001050171706-muzeinyi-tsentr-na-rostovskoi",
+      "location_precision": "venue",
+      "schedule_type": "session"
     },
     {
       "id": 39,
@@ -1140,7 +1165,11 @@
       "confirmed": true,
       "notes": "7 января в 16:00 по опубликованной афише, взрослый билет 600 ₽, дети до 18 лет 400 ₽. Окончание не опубликовано. Проверено 26.12.2026, 18:06 МСК: в билетном интерфейсе для «Рождества в музее» доступен выбор даты 07.01.2027, площадки и тарифов, однако время 16:00 и остаток конкретного сеанса не отображаются. Наличие не подтверждено. https://muzei.ru/44-814/services_ex_2/",
       "updated_at": "2026-12-21 08:08:41",
-      "schedule_type": "session"
+      "schedule_type": "session",
+      "latitude": 56.721126,
+      "longitude": 38.824666,
+      "location_source": "https://yandex.com/maps/10837/pereslavl-zalesskiy/house/muzeyny_pereulok_4/Z0EYfgVkT0MBQFtsfXtzcH1hYg%3D%3D/inside/",
+      "location_precision": "area"
     },
     {
       "id": 40,
@@ -1173,7 +1202,7 @@
       "checked_at": "2026-12-21T08:41:01.494Z",
       "confirmed": true,
       "schedule_type": "session",
-      "notes": "3 января 16:30–17:00, от 700 ₽ за ребёнка; ребёнку и одному сопровождающему входной билет в музей не нужен. https://tickets.atom.museum/service/714/?date=1798983000 Проверено 26.12.2026, 09:05 МСК: 2027-01-03 16:30 — 3 января в календаре продажи неактивно, выбрать время невозможно; отмена или распродажа не подтверждены. https://tickets.atom.museum/service/714/?date=1798983000 Повторно проверено 26.12.2026, 18:06 МСК: 03.01 по-прежнему неактивно, причина неизвестна.",
+      "notes": "3 января 16:30–17:00, от 700 ₽ за занятие; ребёнок и один сопровождающий без входного билета. Проверено 27.12.2026, 09:03 МСК: 03.01 неактивно в календаре продажи, оба времени недоступны для выбора, причина неизвестна. https://tickets.atom.museum/service/714/?date=1798983000",
       "updated_at": "2026-12-21 08:41:01"
     },
     {
@@ -1207,7 +1236,7 @@
       "checked_at": "2026-12-21T08:55:16.484Z",
       "confirmed": true,
       "schedule_type": "session",
-      "notes": "3 января 13:30–14:00, продолжительность 30 минут. Показ бесплатный, отдельно вход в музей: взрослый 500 ₽, дети до 7 лет бесплатно. Кинозал им. Андрея Тарковского. Проверено 26.12.2026, 18:06 МСК: на официальной билетной странице непосредственно под сеансом 13:30 отображается 50 шт., электронный билет 0 ₽, максимум 4 в заказе. https://museikino.tn-cloud.ru/event/B0B473030FF75BBD6E99828C9078BF1FCD545BB8/2027-01-03/13:30",
+      "notes": "3 января 13:30–14:00, 30 минут. Показ бесплатный, отдельно вход в музей: взрослый 500 ₽, дети до 7 лет бесплатно. Кинозал им. Андрея Тарковского. Проверено 27.12.2026, 09:03 МСК: на билетной странице для 13:30 отображается 50 шт., электронный билет 0 ₽, максимум 4 в заказе. https://museikino.tn-cloud.ru/event/B0B473030FF75BBD6E99828C9078BF1FCD545BB8/2027-01-03/13:30",
       "updated_at": "2026-12-21 08:55:16"
     },
     {
@@ -1343,7 +1372,7 @@
       "checked_at": "2026-12-21T08:42:50.495Z",
       "confirmed": true,
       "schedule_type": "session",
-      "notes": "3 января 12:30–13:00, от 700 ₽ за детское занятие; ребёнку и одному сопровождающему не требуется входной билет. Проверено 26.12.2026, 18:06 МСК: 3 января неактивно в календаре официальной продажи, причина неизвестна; отмена и распродажа не подтверждены. https://tickets.atom.museum/service/714/?date=1798968600",
+      "notes": "3 января 12:30–13:00, от 700 ₽ за занятие; ребёнок и один сопровождающий без входного билета. Проверено 27.12.2026, 09:03 МСК: 03.01 неактивно в календаре продажи, оба времени недоступны для выбора, причина неизвестна. https://tickets.atom.museum/service/714/?date=1798968600",
       "updated_at": "2026-12-21 08:42:50"
     },
     {
@@ -1808,7 +1837,7 @@
       "location_precision": "venue",
       "technology": true,
       "family": true,
-      "registration": "НАЛИЧИЕ НЕ ПОДТВЕРЖДЕНО · предварительно купить билет на выбранный сеанс",
+      "registration": "БИЛЕТЫ НЕДОСТУПНЫ · предварительно купить билет на выбранный сеанс",
       "crowd": "unknown",
       "transit": "м. Комсомольская, вход через соседний треугольный павильон за зданием гаража",
       "source": "https://mtmuseum.ru/affiche/art-yelka-shchelkunchik-balerina-mayya-i-mayskiy-zhuk/",
@@ -1819,7 +1848,7 @@
       "checked_at": "2026-12-23T18:27:11.481Z",
       "confirmed": true,
       "schedule_type": "session",
-      "notes": "По билетным источникам от 9 000 ₽; состав билета и наличие мест уточнить. https://riseentertainment.timepad.ru/event/4326216/ Проверено 26.12.2026, 09:05 МСК: 2026-12-28 11:00 — билетная страница не отобразила сведения о доступности конкретного сеанса. https://riseentertainment.timepad.ru/event/4326216/",
+      "notes": "Проверено 27.12.2026, 09:04 МСК: в списке выбора даты и времени организатора не представлен сеанс 28.12.2026 11:00; доступны для выбора только январские даты. Причина неизвестна, отмена или распродажа не подтверждены. Январские тарифы от 9 000 ₽, состав билета и полная стоимость не подтверждены. https://riseentertainment.timepad.ru/event/4326216/",
       "updated_at": "2026-12-23 18:27:11"
     },
     {
@@ -1842,7 +1871,7 @@
       "location_precision": "venue",
       "technology": true,
       "family": true,
-      "registration": "НАЛИЧИЕ НЕ ПОДТВЕРЖДЕНО · предварительно купить билет на выбранный сеанс",
+      "registration": "БИЛЕТЫ НЕДОСТУПНЫ · предварительно купить билет на выбранный сеанс",
       "crowd": "unknown",
       "transit": "м. Комсомольская, вход через соседний треугольный павильон за зданием гаража",
       "source": "https://mtmuseum.ru/affiche/art-yelka-shchelkunchik-balerina-mayya-i-mayskiy-zhuk/",
@@ -1853,7 +1882,7 @@
       "checked_at": "2026-12-23T18:27:13.220Z",
       "confirmed": true,
       "schedule_type": "session",
-      "notes": "По билетным источникам от 9 000 ₽; состав билета и наличие мест уточнить. https://riseentertainment.timepad.ru/event/4326216/ Проверено 26.12.2026, 09:05 МСК: 2026-12-28 15:00 — билетная страница не отобразила сведения о доступности конкретного сеанса. https://riseentertainment.timepad.ru/event/4326216/",
+      "notes": "Проверено 27.12.2026, 09:04 МСК: в списке выбора даты и времени организатора не представлен сеанс 28.12.2026 15:00; доступны для выбора только январские даты. Причина неизвестна, отмена или распродажа не подтверждены. Январские тарифы от 9 000 ₽, состав билета и полная стоимость не подтверждены. https://riseentertainment.timepad.ru/event/4326216/",
       "updated_at": "2026-12-23 18:27:13"
     },
     {
@@ -1876,7 +1905,7 @@
       "location_precision": "venue",
       "technology": true,
       "family": true,
-      "registration": "НАЛИЧИЕ НЕ ПОДТВЕРЖДЕНО · предварительно купить билет на выбранный сеанс",
+      "registration": "БИЛЕТЫ НЕДОСТУПНЫ · предварительно купить билет на выбранный сеанс",
       "crowd": "unknown",
       "transit": "м. Комсомольская, вход через соседний треугольный павильон за зданием гаража",
       "source": "https://mtmuseum.ru/affiche/art-yelka-shchelkunchik-balerina-mayya-i-mayskiy-zhuk/",
@@ -1887,7 +1916,7 @@
       "checked_at": "2026-12-23T18:27:16.657Z",
       "confirmed": true,
       "schedule_type": "session",
-      "notes": "По билетным источникам от 9 000 ₽; состав билета и наличие мест уточнить. https://riseentertainment.timepad.ru/event/4326216/ Проверено 26.12.2026, 09:05 МСК: 2026-12-28 19:00 — билетная страница не отобразила сведения о доступности конкретного сеанса. https://riseentertainment.timepad.ru/event/4326216/",
+      "notes": "Проверено 27.12.2026, 09:04 МСК: в списке выбора даты и времени организатора не представлен сеанс 28.12.2026 19:00; доступны для выбора только январские даты. Причина неизвестна, отмена или распродажа не подтверждены. Январские тарифы от 9 000 ₽, состав билета и полная стоимость не подтверждены. https://riseentertainment.timepad.ru/event/4326216/",
       "updated_at": "2026-12-23 18:27:16"
     }
   ]
