@@ -293,3 +293,62 @@ footer #install{font-size:14px;min-height:44px}
 nav button{position:relative}
 .nav-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;background:var(--accent);color:white;border-radius:10px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:700px){nav .nav-count{position:absolute;top:3px;right:6px}nav .on .nav-count{background:white;color:var(--accent)}}
+
+/* Continuous date strip and event/session hierarchy. */
+.date-rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#c8d8ed transparent;touch-action:pan-x pan-y}
+.date-rail>.ribbon{min-width:100%;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:2px 0 5px}
+.ribbon .weekday{font-size:11px;color:inherit;line-height:1.1;font-weight:500}
+.ribbon button{min-height:62px;gap:2px;touch-action:pan-x pan-y}
+.ribbon button i{display:flex;align-items:center;justify-content:center;gap:2px}
+.ribbon i svg{width:13px;height:13px}
+.weekbar{justify-content:space-between}
+.weekbar #week-title{flex:1;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.weekbar button svg{width:20px;height:20px}
+.date-scope{display:flex;gap:6px;margin-top:6px}
+.date-scope button{flex:1;min-height:36px;padding:6px 8px;font-size:13px;border-radius:9px}
+.event-group{margin:0;padding:4px;border:1px solid var(--rule);border-radius:16px}
+.event-group>summary{display:grid;grid-template-columns:88px minmax(0,1fr) 36px;gap:12px;align-items:start;padding:8px;min-height:44px;list-style:none}
+.event-group>summary::-webkit-details-marker{display:none}
+.event-chevron{display:grid;place-items:center;width:36px;height:44px;color:var(--accent)}
+.event-group[open] .event-chevron svg,.venue-group[open] .venue-chevron svg{transform:rotate(180deg)}
+.venue-group[open] .venue-chevron{transform:none}
+.sessions{padding:0 8px 4px;border-top:1px solid var(--rule)}
+.session-row{gap:8px;flex-wrap:nowrap!important}
+.session-open{flex:1;display:grid;justify-items:start;text-align:left;gap:3px;min-width:0;border:0;padding:8px 4px}
+.session-open span{font-size:12px;color:var(--accent)}
+.session-open b{font-size:14px;color:var(--ink)}
+.session-open small{font-size:12px;line-height:1.3}
+.session-actions{flex:none;gap:4px;display:flex}
+.session-actions button{min-width:44px;width:44px;min-height:44px;padding:0}
+.session-actions button[aria-pressed=true]{color:var(--accent);background:#e7f0ff;border-color:#dce8ff}
+#map-results .event-group,#map-results .entry{margin:6px 0}
+#map-results>h3{margin-top:16px}
+.map-key svg,.pin-check svg{width:13px;height:13px}
+.winter-pin-symbol svg{width:24px;height:24px}
+.winter-pair b{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.map-panel{margin-top:8px}
+.map-panel #map-canvas{min-height:360px;height:clamp(360px,55dvh,550px)}
+@media(max-width:760px){
+ .event-group>summary{grid-template-columns:clamp(56px,18vw,80px) minmax(0,1fr) 36px;gap:9px}
+ .event-chevron{width:36px}
+ .session-open{overflow-wrap:anywhere}
+ .session-actions{max-width:none!important}
+ .date-rail>.ribbon{gap:3px}
+ .weekbar #week-title{font-size:13px}
+ .weekbar button{padding-inline:5px}
+ .map-panel #map-canvas{height:clamp(360px,52dvh,480px)}
+}
+.event-group>summary .copy{font-weight:400}
+.event-group>summary .copy strong{font-weight:700}
+.event-group>summary .where{font-weight:400}
+#options summary:after{content:none!important}
+#options summary svg,.summary-chevron svg,.map-legend summary svg{color:var(--accent);width:18px;height:18px;transition:transform .15s}
+#options[open]>summary svg,details[open]>summary>.summary-chevron svg,.map-legend[open]>summary svg{transform:rotate(180deg)}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.summary-chevron{margin-left:auto;display:flex;align-items:center}
+.map-legend{margin:4px 0 8px;padding:0 8px;border-radius:9px}
+.map-legend summary{min-height:36px;display:flex;justify-content:space-between;font-size:12px;color:var(--quiet)}
+.map-legend .map-key{margin:3px 0 8px}
+.actions button:first-child[aria-pressed=true] svg{fill:none;stroke-width:2.4}
+.result-head .scope-label{font-weight:600;color:var(--accent);font-size:12px;letter-spacing:0}

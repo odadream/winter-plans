@@ -10,9 +10,11 @@ const $=id=>document.getElementById(id),paths=[
 'M10 11A4 4 0 1 0 9.9 11M2 21Q2 14 10 14T18 21M16 4Q23 8 16 11M18 14Q22 15 22 20',
 'M5 18V6Q5 3 12 3T19 6V18ZM5 12H19M9 15H9.2M15 15H15.2M8 18L5 22M16 18L19 22',
 'M12 22Q-3 6 12 2Q27 6 12 22ZM12 12A3 3 0 1 0 11.99 12',
-'M5 5L19 19M5 19L19 5']
-const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[n]+'"/></svg>'
-$('brand').innerHTML=icon(0)+'Зимние планы'
+'M5 5L19 19M5 19L19 5',
+'M5 12l4 4L19 6','M15 5l-7 7 7 7','M9 5l7 7-7 7','M5 9l7 7 7-7','M12 5v14M5 12h14','M5 12h14','M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 11-2l3 4M4 15l3 4a7 7 0 0 0 11-2','M3 15h8l2-8 5 1 2 5-3 3H3zM3 20H20','M3 20l17-4M10 4l4 4-3 5 7 3M14 8l5-3M9 4h.1','M6 21h12M8 17c-3-4 3-5 0-9M12 17c-3-4 3-5 0-13M16 17c-3-4 3-5 0-9']
+const glyph={check:12,left:13,right:14,down:15,plus:16,minus:17,refresh:18,rink:19,slope:20,bath:21};
+const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[typeof n==='string'?glyph[n]:n]+'"/></svg>'
+$('brand').innerHTML=icon(0)+'Зимние планы';$('refresh-events').innerHTML=icon('refresh')
 const cats=['Музеи','Городские события','Мультимедиа','Мастерские','Золотое кольцо','Вузы','ЦМИТ','Кванториумы']
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validTime=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
@@ -78,7 +80,7 @@ const regPriority=x=>!x.reg?2:/свободный|без записи|по жи�
 // Availability is independently verified on the ticket source, not inferred from the programme date.
 const ticketLabel=x=>{const r=String(x.reg||'');if(/^ОТМЕНЕНО/i.test(r))return 'Отменено';if(/^РАСПРОДАНО/i.test(r))return 'Распродано';if(/^БИЛЕТЫ НЕДОСТУПНЫ/i.test(r))return 'Билеты недоступны';const m=r.match(/^ОСТАЛОСЬ\s+(\d+)\s+БИЛЕТ/i);if(m)return 'Осталось '+m[1]+' билетов';if(/^БИЛЕТЫ ЕСТЬ/i.test(r))return 'Билеты есть · остаток неизвестен';if(/^НАЛИЧИЕ НЕ ПОДТВЕРЖДЕНО/i.test(r))return 'Наличие не подтверждено';return ''};
 const ticketBlocked=x=>/^(Отменено|Распродано|Билеты недоступны)$/.test(ticketLabel(x));
-const regLabel=x=>ticketLabel(x)?(st.done.includes(x.i)?'✓ Оформлено · ':'')+ticketLabel(x):st.done.includes(x.i)?'✓ Оформлено':!x.reg?'Запись: уточнить':regPriority(x)===0?'Проверить заранее':regPriority(x)===2?'Условия входа':'Проверить запись';
+const regLabel=x=>ticketLabel(x)?(st.done.includes(x.i)?'Оформлено · ':'')+ticketLabel(x):st.done.includes(x.i)?'Оформлено':!x.reg?'Запись: уточнить':regPriority(x)===0?'Проверить заранее':regPriority(x)===2?'Условия входа':'Проверить запись';
 const btn=(s,fn,on=false,cls='')=>`<button type="button" class="${cls} ${on?'on':''}" aria-pressed="${on}" onclick="${fn}">${s}</button>`;
 const opts=(a,v)=>a.map(([k,s])=>`<option value="${k}" ${k==v?'selected':''}>${s}</option>`).join('');
 const days=Array.from({length:21},(_,i)=>[21+i,date(21+i)]);
@@ -86,12 +88,13 @@ const byDate=(x,y)=>(x.d||99)-(y.d||99)||(x.a||'99:99').localeCompare(y.a||'99:9
 function linkify(v){const text=String(v??'');return text.split(/(https:\/\/[^\s<>]+)/g).map((part,i)=>{if(i%2===0)return esc(part);const address=part.replace(/[.,;)]+$/,'');const url=safeLink(address);return url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(address)+'</a>'+esc(part.slice(address.length)):esc(part)}).join('')}
 function plan(i){const x=get(i,false),saved=st.plan.includes(i);
  if(saved&&tab!==3&&day>0&&x.rangeStart&&get(i,true).d!==day){detail(i);return}
+ if(!saved&&day<=0&&x.rangeStart&&x.rangeEnd>x.rangeStart){detail(i);return}
  if(!saved&&day>0&&x.rangeStart&&matchesDay(x,day)){st.edit[i]={...st.edit[i],d:day,a:x.a,b:x.b}}
  toggle(st.plan,i);const stored=save();if($('modal').open)$('modal').close();if(stored)showPlanNotice(st.plan.includes(i)?'Добавлено в мой план':'Убрано из моего плана')}
 function pick(i){toggle(cmp,i);render()}
 function photoURL(id){return safeLink(data[id]?.photo_url)||'./assets/placeholder.svg'}
 function retryPhoto(img,id){if(!img.src.endsWith('/assets/placeholder.svg')){img.src='./assets/placeholder.svg';return}img.hidden=true;img.parentElement.querySelector('.photo-empty').textContent='Фото недоступно'}
-function doneBtn(i){return btn(st.done.includes(i)?'✓ Оформлено · отменить':'Отметить оформление','toggle(st.done,'+i+');save();if($(\'modal\').open)detail('+i+')',st.done.includes(i))}
+function doneBtn(i){return btn(st.done.includes(i)?icon('check')+'Оформлено · отменить':'Отметить оформление','toggle(st.done,'+i+');save();if($(\'modal\').open)detail('+i+')',st.done.includes(i))}
 function moscowToday(now=new Date()){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('ru-RU',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/Moscow'}).formatToParts(now).map(x=>[x.type,x.value]));
  const y=+parts.year,m=+parts.month,d=+parts.day;
@@ -107,12 +110,25 @@ function venueIdentity(x){
  const key=exact?'venue:'+x.locationSource+'|'+x.latitude+'|'+x.longitude:foldGroup(label)||'event:'+x.i;
  return {key,label:label||'Площадка уточняется'};
 }
+function eventIdentity(x){
+ const rawName=String(data[x.i]?.name||x.name).replace(/\s*\(повтор\)\s*$/i,'').replace(/\s*·\s*(?:утро|день|вечер)\s*$/i,'');
+ return foldGroup(rawName)+'|'+x.c;
+}
+function groupEvents(rows){
+ const groups=new Map();
+ for(const x of rows){const k=venueIdentity(x).key+'|'+eventIdentity(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
+ return [...groups.values()].map(xs=>xs.sort(byDate)).sort((a,b)=>byDate(a[0],b[0]));
+}
+function publicPeriod(x){
+ if(x.rangeStart&&x.rangeEnd&&x.rangeStart!==x.rangeEnd)return date(x.rangeStart).split(',')[0]+' – '+date(x.rangeEnd).split(',')[0];
+ return date(x.d).split(',')[0];
+}
 function groupAgenda(rows){
  const venues=new Map();
  for(const x of rows){
   const {key,label}=venueIdentity(x);
   if(!venues.has(key))venues.set(key,{key,label,events:new Map(),sessions:[]});
-  const v=venues.get(key),rawName=String(data[x.i]?.name||x.name).replace(/\s*\(повтор\)\s*$/i,'').replace(/\s*·\s*(?:утро|день|вечер)\s*$/i,''),k=foldGroup(rawName)+'|'+x.c;
+  const v=venues.get(key),k=eventIdentity(x);
   const named=l=>/^(?:музей|дарвиновский музей|театр)(?:\s|[+,]|$)/i.test(l)?1:0;
   if(named(label)>named(v.label))v.label=label;
   if(!v.events.has(k))v.events.set(k,[]);
@@ -127,5 +143,5 @@ function agendaCards(rows){return groupAgenda(rows).map(v=>{
  const selected=v.sessions.filter(x=>st.plan.includes(x.i)).length, dates=[...new Set(v.sessions.map(x=>x.d).filter(Boolean))].sort((a,b)=>a-b), span=dates.length===0?'Дата уточняется':dates.length===1?date(dates[0]):date(dates[0])+' — '+date(dates.at(-1));
  const names=v.events.slice(0,3).map(xs=>xs[0].name).join(' · ') + (v.events.length>3?' и ещё '+(v.events.length-3):'');
  const open=venueOpen.has(v.key)?venueOpen.get(v.key):day>0;
- return `<details class="venue-group" data-venue="${esc(v.key)}" ontoggle="setVenueOpen(this)" ${open?'open':''}><summary><div class="venue-heading"><span class="venue-name">${icon(10)} <b>${esc(v.label)}</b></span><small>${span} · мероприятий: ${v.events.length} · вариантов: ${v.sessions.length}${selected?' · в плане: '+selected:''}</small><span class="venue-preview">${names}</span></div><span class="venue-chevron" aria-hidden="true">⌄</span></summary><div class="venue-events entries">${v.events.flat().map(compactRow).join('')}</div></details>`;
+ return `<details class="venue-group" data-venue="${esc(v.key)}" ontoggle="setVenueOpen(this)" ${open?'open':''}><summary><div class="venue-heading"><span class="venue-name">${icon(10)} <b>${esc(v.label)}</b></span><small>${span} · мероприятий: ${v.events.length} · вариантов: ${v.sessions.length}${selected?' · в плане: '+selected:''}</small><span class="venue-preview">${names}</span></div><span class="venue-chevron" aria-hidden="true">${icon('down')}</span></summary><div class="venue-events entries">${v.events.map(eventGroup).join('')}</div></details>`;
  }).join('')}

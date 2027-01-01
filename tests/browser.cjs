@@ -18,13 +18,19 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
    const day=d=>page.locator('[data-day="'+d+'"]');
    const entry=i=>page.locator('.entry').filter({has:page.locator('button[onclick="detail('+i+')"]')});
    const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('winter-plans:local:v1')||'{}'));
-   await fit();assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.1.1');
+   await fit();assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.2.0');
    assert.equal(await page.locator('nav button').count(),4);
-   assert.equal(await page.locator('.ribbon button').count(),7);assert.equal(await day(32).getAttribute('aria-current'),'date');
-   await page.getByRole('button',{name:'Следующая неделя'}).click();assert.equal(await day(39).getAttribute('aria-pressed'),'true');
-   await page.getByRole('button',{name:'Предыдущая неделя'}).click();assert.equal(await day(32).getAttribute('aria-pressed'),'true');
-   await page.locator('.weekbar button[aria-expanded]').click();assert.equal(await page.locator('.ribbon button').count(),21);
-   await day(35).click();await page.locator('.weekbar button[aria-expanded]').click();await fit();
+   assert.equal(await page.locator('.ribbon button').count(),21);assert.equal(await day(32).getAttribute('aria-current'),'date');
+   const rail=page.locator('#date-rail');
+   await page.getByRole('button',{name:'Следующая неделя'}).click();
+   await page.waitForFunction(()=>Math.round(document.querySelector('#date-rail').scrollLeft/document.querySelector('#date-rail').clientWidth)===2);
+   await day(39).click();assert.equal(await day(39).getAttribute('aria-pressed'),'true');
+   await page.getByRole('button',{name:'Предыдущая неделя'}).click();
+   await page.waitForFunction(()=>Math.round(document.querySelector('#date-rail').scrollLeft/document.querySelector('#date-rail').clientWidth)===1);
+   await day(32).click();assert.equal(await day(32).getAttribute('aria-pressed'),'true');
+   await rail.evaluate(e=>e.scrollLeft=0);await page.waitForFunction(()=>document.querySelector('#week-prev').disabled);
+   await rail.evaluate(e=>e.scrollLeft=e.clientWidth*2);await page.waitForFunction(()=>document.querySelector('#week-next').disabled);
+   await day(35).click();await fit();
    // Public recurring date vs one locally saved visit.
    const recurring=catalog.events.find(x=>x.id===18);assert.ok(recurring?.range_end);
    await entry(18).locator('button[onclick="plan(18)"]').click();assert.deepEqual((await state()).plan,[18]);assert.equal((await state()).edit[18].d,35);
@@ -35,11 +41,13 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
    await page.locator('#options summary').click();await page.getByRole('button',{name:'Технологии',exact:true}).click();await fit();await page.getByRole('button',{name:'Сбросить',exact:true}).click();
    await page.locator('#options summary').click();
    // All dates, venue group, compact component and comparison.
-   await page.getByLabel('Даты афиши').selectOption('0');
+   await page.getByRole('button',{name:'Весь период',exact:true}).click();
+   const repeated=page.locator('.event-group').filter({hasText:'Реактивный снеговик'});assert.equal(await repeated.count(),1);await repeated.locator('summary').click();assert.equal(await repeated.locator('.session-row').count(),2);assert.equal(await repeated.locator('button[onclick="detail(27)"]').count(),1);assert.equal(await repeated.locator('button[onclick="detail(28)"]').count(),1);await fit();
+   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,width+'-grouped.png')})}
    await page.getByRole('button',{name:'По местам',exact:true}).click();
    const venue=page.locator('details.venue-group').filter({hasText:'Новорязанская'}).first();await venue.waitFor();
-   if(!await venue.evaluate(e=>e.open))await venue.locator('summary').click();
-   assert.ok(await venue.locator('.entry').count()>1);await fit();
+   if(!await venue.evaluate(e=>e.open))await venue.locator(':scope > summary').click();
+   assert.ok(await venue.locator('.entry,.event-group').count()>1);await fit();
    await page.getByRole('button',{name:'По времени',exact:true}).click();
    await entry(44).locator('button[onclick="pick(44)"]').click();await entry(53).locator('button[onclick="pick(53)"]').click();
    await page.locator('#comp').click();assert.match(await page.locator('#modal').innerText(),/Учёная семейка/);assert.match(await page.locator('#modal').innerText(),/Светящийся город/);await fit();
@@ -56,7 +64,8 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
    const importFixture=async accept=>{page.once('dialog',d=>accept?d.accept():d.dismiss());await page.locator('#plan-file').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});};
    await importFixture(false);await page.waitForFunction(()=>!document.querySelector('#plan-file').value);assert.deepEqual((await state()).plan,[18,53]);
    await importFixture(true);await page.waitForFunction(()=>JSON.parse(localStorage.getItem('winter-plans:local:v1')).plan[0]===44);
-   await page.getByRole('button',{name:'Карта',exact:true}).click();await page.locator('#map-canvas').waitFor();await page.waitForFunction(()=>document.querySelectorAll('.map-pin').length>0);await fit();
+   await page.locator('nav').getByRole('button',{name:'Афиша',exact:true}).click();await day(35).click();await page.getByRole('button',{name:'Карта',exact:true}).click();await page.locator('#map-canvas').waitFor();await page.waitForFunction(()=>document.querySelectorAll('.map-pin').length>0);assert.equal(await page.evaluate(()=>mapRows.length),expected);assert.equal(await page.evaluate(()=>mapGroups.flatMap(g=>g.items).length),await page.evaluate(()=>mapRows.filter(locate).length));await fit();
+   if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,width+'-map.png')});
    await page.getByRole('button',{name:'Катки · склоны · бани'}).click();await page.waitForFunction(()=>document.querySelectorAll('.map-pin').length>0);await fit();
    await page.getByRole('button',{name:'Заранее',exact:true}).click();await fit();
    await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:20000});
