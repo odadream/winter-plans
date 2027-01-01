@@ -1,5 +1,5 @@
 function localPanel(){
- return '<section class="family-sync"><h3>Мой план на устройстве</h3><p class="muted">Выбранные события, билетные отметки, свои даты и цены доступны только в этом браузере. Для другого устройства используйте резервную копию.</p><div class="row wrap">'+btn('Скачать план','exportPlan()')+btn('Импортировать план',"document.getElementById('plan-file').click()")+'</div><input id="plan-file" type="file" accept=".json,application/json" onchange="importPlan(this)" hidden><small>План не отправляется в интернет. Можно импортировать файл старого формата с полями plan, done, edit, n.</small></section>';
+ return '<details class="family-sync"><summary>Мой план на устройстве</summary><p class="muted">Выбранные события, билетные отметки, свои даты и цены доступны только в этом браузере. Для другого устройства используйте резервную копию.</p><div class="row wrap">'+btn('Скачать план','exportPlan()')+btn('Импортировать план',"document.getElementById('plan-file').click()")+'</div><input id="plan-file" type="file" accept=".json,application/json" onchange="importPlan(this)" hidden><small>План не отправляется в интернет. Можно импортировать файл старого формата с полями plan, done, edit, n.</small></details>';
 }
 function exportPlan(){
  const obj={schema:1,format:'winter-plans-local',exportedAt:new Date().toISOString(),...cleanPlan(st)};

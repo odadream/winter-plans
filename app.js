@@ -32,7 +32,7 @@ function dateStrip(rows) {
   const cells=visible.map(([d,label])=>{
     const matches=rows.filter(x=>matchesDay(x,d));
     const count=matches.length;
-    const planned=matches.filter(x=>st.plan.includes(x.i)).length;
+    const planned=st.plan.filter(i=>data[i]&&get(i,true).d===d).length;
     const level=count===0?0:count===1?1:count<=3?2:3;
     return `<button data-day="${d}" class="density-${level}" aria-pressed="${d===day}"
       aria-current="${d===today?'date':'false'}" aria-label="${label}, вариантов ${count}, в плане ${planned}${d===today?', сегодня':''}"
@@ -55,7 +55,7 @@ function renderFilters(rows) {
   $('options').hidden=tab===4&&mapMode==='winter';
   const n=fil.length+Number(cat>=0);
   $('filter-label').textContent='Фильтры'+(n?' · '+n:'');
-  $('filters').innerHTML=`<select aria-label="Категория" onchange="cat=+this.value;render()">${opts([[-1,'Все категории'],...cats.map((s,i)=>[i,s])],cat)}</select>`+['Вход до '+st.budget.toLocaleString('ru-RU')+' ₽','Технологии','Всей семьёй','Без машины','Нужны уточнения'+(loaded?' · '+rows.filter(incomplete).length:'')].map((s,i)=>btn((i<4?icon(6+i):'')+s,'toggle(fil,'+i+');render()',fil.includes(i))).join('')+`<select aria-label="Лимит бюджета" onchange="st.budget=+this.value;save()">${opts([[1000,'Лимит 1 000 ₽'],[2000,'Лимит 2 000 ₽'],[3000,'Лимит 3 000 ₽'],[5000,'Лимит 5 000 ₽'],[10000,'Лимит 10 000 ₽']],st.budget)}</select><select aria-label="Группа посетителей" onchange="st.n=+this.value;save()">${opts([[3,'3 человека'],[4,'4 человека']],st.n)}</select>`+(fil.length||cat>=0?btn('Сбросить','fil=[];cat=-1;render()'):'')
+  $('filters').innerHTML=`<select aria-label="Категория" onchange="cat=+this.value;render()">${opts([[-1,'Все категории'],...cats.map((s,i)=>[i,s])],cat)}</select>`+['Вход до '+st.budget.toLocaleString('ru-RU')+' ₽','Технологии','Всей семьёй','Без машины','Уточнить'+(loaded?' · '+rows.filter(incomplete).length:'')].map((s,i)=>btn((i<4?icon(6+i):'')+s,'toggle(fil,'+i+');render()',fil.includes(i))).join('')+`<select aria-label="Лимит бюджета" onchange="st.budget=+this.value;save()">${opts([[1000,'Лимит 1 000 ₽'],[2000,'Лимит 2 000 ₽'],[3000,'Лимит 3 000 ₽'],[5000,'Лимит 5 000 ₽'],[10000,'Лимит 10 000 ₽']],st.budget)}</select><select aria-label="Группа посетителей" onchange="st.n=+this.value;save()">${opts([[3,'3 человека'],[4,'4 человека']],st.n)}</select>`+(fil.length||cat>=0?btn('Сбросить','fil=[];cat=-1;render()'):'')
 }
 
 function matchesFilters(x) {
@@ -67,8 +67,9 @@ function matchesFilters(x) {
 function compactRow(x) {
   const id=x.i, saved=st.plan.includes(id), compared=cmp.includes(id);
   const alert=ticketBlocked(x)||x.ageCaution;
-  const age=x.age.length<=14?x.age:x.ageCaution?'Возраст уточнить':'';
-  const label=x.kind==='opening_hours'?'Часы работы':x.personal?'Мой визит':x.fixed?'':'Уточнить';
+  const visit=saved&&tab!==3&&get(id,true).d!==x.d?'В плане: '+date(get(id,true).d):'';
+  const age=x.age.length<=18?x.age:x.ageCaution?'Возраст уточнить':'';
+  const label=x.personal?'Мой визит':x.kind==='opening_hours'?'Часы работы':x.fixed?'':'Уточнить';
   const when=[day>0?'':date(x.d),x.a&&x.b?x.a+'–'+x.b:x.a?'с '+x.a:x.b?'до '+x.b:'Время уточнить',label].filter(Boolean).join(' · ');
   return `<article class="entry">
     <button class="open-event" onclick="detail(${id})">
@@ -76,11 +77,12 @@ function compactRow(x) {
       <span class="copy"><span class="when">${when}</span><strong>${x.name}</strong>
         <span class="where">${x.place}</span>
         <span class="facts"><b>${cost(x)}</b> <span class="${alert?'caution':''}">${[age,regLabel(x)].filter(Boolean).join(' · ')}</span></span>
-        ${clash(x).length?'<span class="caution">Пересечение в плане</span>':''}
+        ${visit?'<span class="planned-date">'+visit+'</span>':''}
+        ${clash(x).length?'<span class="caution">'+(clash(x).some(y=>hardClash(x,y))?'Пересечение в плане':'Возможное совпадение')+'</span>':''}
       </span>
     </button>
     <div class="actions">
-      <button aria-label="${saved?'Убрать из плана':'В мой план'} · ${x.name}" aria-pressed="${saved}" onclick="plan(${id})">${icon(4)}</button>
+      <button aria-label="${saved?(visit?'Изменить визит':'Убрать из плана'):'В мой план'} · ${x.name}" aria-pressed="${saved}" onclick="plan(${id})">${icon(4)}</button>
       <button aria-label="Сравнить · ${x.name}" aria-pressed="${compared}" onclick="pick(${id})">${icon(5)}</button>
     </div>
     ${tab===2&&x.reg?doneBtn(id):''}
@@ -95,34 +97,36 @@ function render() {
   const field=focus?.getAttribute('aria-label');
   const rows=all();
   document.querySelector('nav').innerHTML=sections.map(([id,glyph,name])=>
-    btn(icon(glyph)+name+(id===3&&st.plan.length?' '+st.plan.length:''),'switchTab('+id+')',tab===id)).join('');
+    btn(icon(glyph)+name+(id===3&&st.plan.length?'<span class="nav-count" aria-hidden="true">'+st.plan.length+'</span>':''),'switchTab('+id+')',tab===id).replace('<button ', '<button aria-label="'+name+(id===3&&st.plan.length?' '+st.plan.length:'')+'" ')).join('');
   $('comp').innerHTML=icon(5)+'Сравнить '+cmp.length;
   renderFilters(rows);
   const filtered=rows.filter(matchesFilters);
   $('dates').innerHTML=tab===0?dateStrip(filtered):'';
-  let a=filtered.filter(x=>matchesDay(x,day)&&(tab!==2||x.reg)&&(tab!==3||st.plan.includes(x.i))).sort(byDate);
+  let a=filtered.filter(x=>(tab===3?st.plan.includes(x.i)&&(!day||day===-1&&!x.d||x.d===day):matchesDay(x,day)&&(tab!==2||x.reg))).sort(byDate);
   const title=sections.find(([id])=>id===tab)[2];
   let html='';
   if(tab===2){a.sort((x,y)=>st.done.includes(x.i)-st.done.includes(y.i)||regPriority(x)-regPriority(y)||byDate(x,y)) }
   if(tab===3&&a.length)html='<section>За вход по известным ценам <b>'+a.reduce((s,x)=>s+(x.price??0),0).toLocaleString('ru-RU')+' ₽</b> · без цены '+a.filter(x=>x.price===null).length+' · без даты '+a.filter(x=>!x.d).length+' · осталось оформить '+a.filter(x=>x.reg&&!st.done.includes(x.i)).length+'</section>'
-  if(tab===3)html=localPanel()+html;
+
+  const agendaScope=`<select aria-label="Даты афиши" onchange="selectDay(+this.value)">${opts([[0,'Все даты'],[-1,'Без даты'],...(day>0?[[day,date(day)]]:[])],day)}</select>`;
   const picker=`<select aria-label="Дата" onchange="selectDay(+this.value)">${opts([[0,'Все даты'],[-1,'Без даты'],...days],day)}</select>`;
   if(tab===4){if(mapOnlyPlan&&mapMode==='events')a=a.filter(x=>st.plan.includes(x.i));$('view').innerHTML='<div class="line wrap"><h2>'+ (mapMode==='winter'?'Зимние места':title)+' <span class="count">'+(mapMode==='winter'?winterRows().length:a.length)+'</span></h2>'+(mapMode==='events'?picker:'')+'</div>';mountMap(a);return}
   const empty=!loaded?'Загружаем афишу…':tab===3&&!st.plan.length?'Добавьте событие закладкой в афише.':'Нет событий. Выберите другую дату или измените фильтры.';
   const group=tab===0&&byVenue;
   const content=group?agendaCards(a):a.map(compactRow).join('');
   $('view').innerHTML=`<div class="line wrap result-head"><h2 aria-live="polite">${title} <span class="count">${a.length}</span></h2>
-    ${tab===0?btn(group?'По времени':'По местам','byVenue=!byVenue;render()',group):''}${picker}</div>
-    ${html}${a.length?'<div class="'+(group?'grid':'entries')+'">'+content+'</div>':'<div class="empty">'+empty+'</div>'}`;
+    ${tab===0?btn(group?'По времени':'По местам','byVenue=!byVenue;render()',group):''}${tab===0?agendaScope:picker}</div>
+    ${html}${a.length?'<div class="'+(group?'entries grouped-entries':'entries')+'">'+content+'</div>':'<div class="empty">'+empty+'</div>'}${tab===3?localPanel():''}`;
   const controls=[...document.querySelectorAll('button,select')];
   controls.find(el=>key?el.dataset.day===key:action?el.getAttribute('onclick')===action:field&&el.getAttribute('aria-label')===field)?.focus({preventScroll:true});
 }
 function show(title,html){let m=$('modal');m.innerHTML='<div class="line"><h2>'+title+'</h2><button aria-label="Закрыть" onclick="this.closest(\'dialog\').close()">'+icon(11)+'</button></div>'+html;if(!m.open)m.showModal();m.scrollTop=0}
-function detail(i){const x=get(i),others=all().filter(y=>hit(x,y)),uncertain=all().filter(y=>sameDay(x,y)&&!hit(x,y)&&(x.unknownTime||y.unknownTime));
+function detail(i){const x=get(i,false),visit=get(i,true),others=all(false).filter(y=>hit(x,y)),uncertain=all(false).filter(y=>sameDay(x,y)&&!hit(x,y)&&(x.unknownTime||y.unknownTime));
  const source=x.url?'<a class="source-link" target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">Источник · афиша / билеты</a>':'<span class="warn">Ссылка не указана</span>';
- show(x.name,`<p class="date">${slot(x)}</p><small>${scheduleLabel(x)}</small>${x.personal?'<p class="muted">По источнику: '+sourceSlot(x)+'</p>':''}<p>${x.desc}</p><p>${cats[x.c]} · ${x.crowdUnknown?'Наплыв неизвестен':x.h?'Возможен высокий наплыв':'Ожидается умеренный наплыв'}</p><p><b>Где:</b> ${x.place}<br><b>Транспорт:</b> ${x.route||'Уточнить'}</p><p>${mapRouteLink(x)}</p><div class="detail-prices"><div><small>На троих</small><b>${priceLabel(x.price3,x.min3)}</b></div><div><small>На четверых</small><b>${priceLabel(x.price4,x.min4)}</b></div></div><p><b>Возраст:</b> ${x.age}</p>${x.ageCaution?'<small class="warn">Проверьте возрастные ограничения перед бронированием.</small>':''}<p><b>Запись:</b> ${x.reg||'Без предварительной записи'}</p><p>${source}</p>${x.notes?'<details open><summary>Уточнения из афиши</summary><p>'+linkify(x.rawNotes)+'</p></details>':''}<div class="row wrap">${st.plan.includes(i)?btn('Убрать из плана','plan('+i+')',true):btn('В мой план',"document.getElementById('visit-form').scrollIntoView({block:'start'})")}</div>${others.length?'<div class="warn">'+(others.some(y=>hardClash(x,y))?'Пересечения':'Возможные пересечения')+' · '+others.map(y=>y.name).join(', ')+'</div>'+btn('Сравнить пересекающиеся','cmp=['+[i,...others.map(y=>y.i)]+'];render();compare()'):''}${uncertain.length?'<p class="muted">Ещё '+uncertain.length+' вариантов на эту дату с неполным временем.</p>':''}
- <form id="visit-form" onsubmit="saveVisit(event,${i})"><h3>Мой визит</h3><small>Дата, время, участники и запись сохраняются только на этом устройстве.</small><div class="row wrap"><select name="d" aria-label="День">${opts([[0,'Без даты'],...days],x.d)}</select><input name="a" aria-label="Начало" type="time" value="${x.a}">–<input name="b" aria-label="Окончание" type="time" value="${x.b}"></div><label>Вход на ${st.n} чел., ₽ <input name="r" type="number" min="0" max="1000000" placeholder="${cost(x)}" value="${safePrice(st.edit[i]?.['r'+st.n])??''}"></label><label>Участники <select name="party">${opts([[3,"2 взрослых + ребёнок"],[4,"3 взрослых + ребёнок"]],st.edit[i]?.party??st.n)}</select></label><label class="visit-check"><input name="registered" type="checkbox" ${st.done.includes(i)?"checked":""}> Регистрация / билеты оформлены</label><div class="row wrap"><button type="submit" class="visit-submit">Сохранить в мой план</button>${btn('Сбросить мои уточнения','resetEdit('+i+')')}</div></form>`)
+ show(x.name,`<p class="date">${slot(x)}</p><small>${scheduleLabel(x)}</small>${st.plan.includes(i)&&visit.personal?'<p class="planned-date">Мой визит: '+slot(visit)+'</p>':''}<div class="detail-actions row wrap">${btn(st.plan.includes(i)?'Изменить визит':'В мой план',"document.getElementById('visit-form').scrollIntoView({block:'start'})",true)}${st.plan.includes(i)?btn('Убрать из плана','removeVisit('+i+')'):''}</div><p>${x.desc}</p><p>${cats[x.c]} · ${x.crowdUnknown?'Наплыв неизвестен':x.h?'Возможен высокий наплыв':'Ожидается умеренный наплыв'}</p><p><b>Где:</b> ${x.place}<br><b>Транспорт:</b> ${x.route||'Уточнить'}</p><p>${mapRouteLink(x)}</p><div class="detail-prices"><div><small>На троих</small><b>${priceLabel(x.price3,x.min3)}</b></div><div><small>На четверых</small><b>${priceLabel(x.price4,x.min4)}</b></div></div><p><b>Возраст:</b> ${x.age}</p>${x.ageCaution?'<small class="warn">Проверьте возрастные ограничения перед бронированием.</small>':''}<p><b>Запись:</b> ${x.reg||'Уточнить условия записи'}</p><p>${source}</p>${x.notes?'<details><summary>Уточнения из афиши</summary><p>'+linkify(x.rawNotes)+'</p></details>':''}${others.length?'<div class="warn">'+(others.some(y=>hardClash(x,y))?'Пересечения':'Возможные пересечения')+' · '+others.map(y=>y.name).join(', ')+'</div>'+btn('Сравнить пересекающиеся','cmp=['+[i,...others.map(y=>y.i)]+'];render();compare()'):''}${uncertain.length?'<p class="muted">Ещё '+uncertain.length+' вариантов на эту дату с неполным временем.</p>':''}
+ <form id="visit-form" onsubmit="saveVisit(event,${i})"><h3>Мой визит</h3><small>Дата, время, участники и запись сохраняются только на этом устройстве.</small><div class="row wrap"><select name="d" aria-label="День">${opts([[0,'Без даты'],...days],visit.d)}</select><input name="a" aria-label="Начало" type="time" value="${visit.a}">–<input name="b" aria-label="Окончание" type="time" value="${visit.b}"></div><label>Вход на ${st.n} чел., ₽ <input name="r" type="number" min="0" max="1000000" placeholder="${cost(x)}" value="${safePrice(st.edit[i]?.['r'+st.n])??''}"></label><label>Участники <select name="party">${opts([[3,"2 взрослых + ребёнок"],[4,"3 взрослых + ребёнок"]],st.edit[i]?.party??st.n)}</select></label><label class="visit-check"><input name="registered" type="checkbox" ${st.done.includes(i)?"checked":""}> Регистрация / билеты оформлены</label><div class="row wrap"><button type="submit" class="visit-submit">Сохранить в мой план</button>${btn('Сбросить мои уточнения','resetEdit('+i+')')}</div></form>`)
 }
+function removeVisit(i){if(st.plan.includes(i))toggle(st.plan,i);const stored=save();$('modal').close();if(stored)showPlanNotice('Убрано из моего плана')}
 function resetEdit(i){delete st.edit[i];save();detail(i)}
 function saveVisit(e,i){e.preventDefault();const f=new FormData(e.target),o={...st.edit[i]},x=get(i),d=+f.get('d'),a=f.get('a')||'',b=f.get('b')||'';
  if(a&&b&&a>=b)return alert('Окончание должно быть позднее начала');
@@ -131,5 +135,6 @@ function saveVisit(e,i){e.preventDefault();const f=new FormData(e.target),o={...
  o.party=+f.get('party')===3?3:4;st.edit[i]=o;if(!st.plan.includes(i))st.plan.push(i);if(f.get('registered')!==null){if(!st.done.includes(i))st.done.push(i)}else if(st.done.includes(i))toggle(st.done,i);
  const stored=save();$('modal').close();switchTab(3);showPlanNotice(stored?'Сохранено в мой план · '+x.name:'Добавлено в текущий план, но браузер не сохранил данные.');
 }
-function compare(){let l=cmp.filter(i=>data[i]).map(get);show('Сравнение',l.length<2?'<p>Нажмите «Сравнить» ещё на '+(2-l.length)+' карточках в афише.</p>':'<div class="scroll"><table>'+[x=>'<b>'+x.name+'</b>',slot,x=>l.some(y=>hardClash(x,y))?'Пересекается':l.some(y=>hit(x,y))?'Возможное совпадение':l.some(y=>sameDay(x,y)&&(x.unknownTime||y.unknownTime))?'Время уточнить':'Нет известных пересечений',cost,x=>x.age,x=>x.place+' · '+x.route,x=>x.reg||'Без записи',x=>x.crowdUnknown?'Наплыв неизвестен':x.h?'Многолюдно':'Умеренный наплыв',x=>btn(st.plan.includes(x.i)?'Убрать из плана':'В мой план','toggle(st.plan,'+x.i+');save();compare()',st.plan.includes(x.i))].map(fn=>'<tr>'+l.map(x=>'<td>'+fn(x)+'</td>').join('')+'</tr>').join('')+'</table></div><p>Дорога между площадками не учтена.</p>'+btn('Очистить сравнение',"cmp=[];render();$('modal').close()"))}
+function comparePlan(i){if(st.plan.includes(i)){toggle(st.plan,i);save()}else plan(i);compare()}
+function compare(){let l=cmp.filter(i=>data[i]).map(i=>get(i,false));show('Сравнение',l.length<2?'<p>Нажмите «Сравнить» ещё на '+(2-l.length)+' карточках в афише.</p>':'<div class="scroll"><table>'+[x=>'<b>'+x.name+'</b>',slot,x=>l.some(y=>hardClash(x,y))?'Пересекается':l.some(y=>hit(x,y))?'Возможное совпадение':l.some(y=>sameDay(x,y)&&(x.unknownTime||y.unknownTime))?'Время уточнить':'Нет известных пересечений',cost,x=>x.age,x=>x.place+' · '+x.route,x=>x.reg||'Уточнить запись',x=>x.crowdUnknown?'Наплыв неизвестен':x.h?'Многолюдно':'Умеренный наплыв',x=>btn(st.plan.includes(x.i)?'Убрать из плана':'В мой план','comparePlan('+x.i+')',st.plan.includes(x.i))].map(fn=>'<tr>'+l.map(x=>'<td>'+fn(x)+'</td>').join('')+'</tr>').join('')+'</table></div><p>Дорога между площадками не учтена.</p>'+btn('Очистить сравнение',"cmp=[];render();$('modal').close()"))}
 render();refreshEvents();document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshEvents()});

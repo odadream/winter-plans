@@ -13,7 +13,7 @@ function agenda() {
   const env=vm.createContext({
     document:{getElementById:element,querySelector:element,querySelectorAll:()=>[],addEventListener(){}},
     window:{scrollTo(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
-    URL,AbortSignal,fetch:()=>new Promise(()=>{}),
+    URL,AbortSignal,setTimeout:()=>0,clearTimeout:()=>{},fetch:()=>new Promise(()=>{}),
     Date:class extends Date {constructor(value='2027-01-01T22:00:00Z'){super(value)}}
   });
   const run=code=>vm.runInContext(code,env);
@@ -56,4 +56,19 @@ test('plan, comparison and filters survive navigation with a recurring event',()
   assert.match(html('dates'),/✓ 1/);
   run('byVenue=true;render()');
   assert.match(html('view'),/Выставка/);
+});
+
+
+test('recurring event remains visible on every public day while plan marker belongs to visit date',()=>{
+ const {run,html}=agenda();
+ run('selectDay(41);plan(0);expanded=true;selectDay(34)');
+ assert.match(html('view'),/Выставка/);
+ assert.match(html('dates'),/10 янв, вс, вариантов 1, в плане 1/);
+ assert.match(html('dates'),/3 янв, вс, вариантов 2, в плане 0/);
+ assert.match(html('view'),/В плане: 10 янв/);
+ run('switchTab(3);selectDay(34)');
+ assert.doesNotMatch(html('view'),/Выставка/);
+ run('selectDay(41)');assert.match(html('view'),/Выставка/);
+ run('switchTab(0);byVenue=true;selectDay(34)');
+ assert.match(html('view'),/class="entry"/);
 });

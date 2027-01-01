@@ -245,3 +245,51 @@ h1.brand {margin:0;font-size:20px;letter-spacing:-.7px}
 }
 
 #options .syncbar {margin:0 12px 10px;flex-wrap:wrap}
+
+/* One agenda hierarchy, independent visit dates, compact phone controls. */
+.result-head h2{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;flex:1 0 auto}
+.result-head .count{font-size:14px;font-variant-numeric:tabular-nums}
+.result-head button{white-space:nowrap;flex:none}
+.result-head select{min-width:0;flex:0 1 auto}
+#view>.result-head{flex-wrap:wrap}
+.venue-events.entries{border-top:1px solid var(--rule);background:#f2f6fb;padding:10px;margin:0;gap:7px;grid-template-columns:minmax(0,1fr)}
+.venue-group>summary{min-height:44px;padding:12px 14px}
+.venue-name{font-size:16px}
+.grouped-entries .venue-group{grid-column:1/-1}
+.copy .planned-date,.planned-date{font-weight:600;color:#096953}
+.detail-actions{margin:10px 0 14px}
+.detail-actions button{min-height:44px}
+#modal .detail-actions .on{color:#fff;background:var(--accent)}
+#modal .planned-date{padding:8px 10px;background:#e8f6ee;border-radius:10px}
+.family-sync{margin:12px 0;padding:12px}
+.family-sync>summary{min-height:44px}
+footer{margin-top:18px}
+footer details{padding:10px 12px;margin:8px 0}
+footer summary{min-height:44px}
+footer #install{font-size:14px;min-height:44px}
+.syncbar{margin:2px 0 3px;gap:6px;align-items:center}
+.syncbar #sync{flex:1 1 auto;font-size:12px;line-height:1.25}
+.syncbar #refresh-events{width:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--accent)}
+.plan-status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:26;width:min(calc(100% - 24px),440px);margin:0;box-shadow:0 3px 14px #13294522;pointer-events:none}
+.filters button{white-space:normal}
+.ribbon i{font-size:12px}
+@media(max-width:760px){
+ .copy{font-size:13px}.facts{font-size:13px}.where{overflow:hidden;text-overflow:ellipsis}
+ .result-head h2{font-size:17px!important;flex:1 1 auto}
+ .result-head button,.result-head select{font-size:12px;min-height:44px}
+ .result-head select{max-width:112px!important}
+ .plan-status{bottom:calc(78px + env(safe-area-inset-bottom))}
+ .filters button{font-size:13px;padding-inline:6px;gap:4px}
+ .filters button svg{width:16px;height:16px}
+}
+@media(max-width:350px){
+ .result-head h2{font-size:16px!important;gap:4px}
+ .result-head button{padding-inline:6px}
+ .result-head select{max-width:102px!important}
+ .filters button{font-size:12px;gap:3px}
+}
+.syncbar{flex-wrap:nowrap}
+.syncbar #sync{min-width:0;flex:1 1 0}
+nav button{position:relative}
+.nav-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;background:var(--accent);color:white;border-radius:10px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:700px){nav .nav-count{position:absolute;top:3px;right:6px}nav .on .nav-count{background:white;color:var(--accent)}}
