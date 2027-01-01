@@ -18,7 +18,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
    const day=d=>page.locator('[data-day="'+d+'"]');
    const entry=i=>page.locator('.entry').filter({has:page.locator('button[onclick="detail('+i+')"]')});
    const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('winter-plans:local:v1')||'{}'));
-   await fit();assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.2.1');
+   await fit();assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.2.2');
    assert.equal(await page.locator('nav button').count(),4);
    assert.equal(await page.locator('.ribbon button').count(),21);assert.equal(await day(32).getAttribute('aria-current'),'date');
    const axes=await page.evaluate(()=>{
@@ -32,6 +32,35 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
    assert.match(await page.locator('#refresh-events').innerText(),/Обновить/);
    assert.equal(await page.locator('#refresh-events').getAttribute('aria-busy'),null);
    if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,width+'-alignment.png')})}
+   // Every catalogue event, including the reported Smart City sheet, must wrap
+   // notices as one rectangular block and keep the form inside the viewport.
+   const detailAudit=await page.evaluate(()=>{
+     const failures=[];let warnings=0,alternatives=0;
+     const check=(el,box,label,id)=>{const r=el.getBoundingClientRect();if(r.width&& (r.left<box.left-1||r.right>box.right+1||el.scrollWidth>el.clientWidth+2))failures.push({id,label,w:r.width,scroll:el.scrollWidth,client:el.clientWidth})};
+     for(const item of data.filter(Boolean)){
+       detail(item.id);const m=$('modal'),box=m.getBoundingClientRect();
+       for(const w of m.querySelectorAll('.warn')){warnings++;if(getComputedStyle(w).display!=='block'||w.getClientRects().length!==1)failures.push({id:item.id,label:'fragmented warning'});check(w,box,'warning',item.id)}
+       for(const d of m.querySelectorAll('.detail-disclosure'))d.open=true;
+       for(const e of m.querySelectorAll('.modal-head h2,.modal-close,.detail-prices>div,.detail-disclosure,.source-link,.visit-fields label,.visit-fields input,.visit-fields select,.detail-actions button'))check(e,box,e.className||e.tagName,item.id);
+       if(m.querySelector('.overlap-list'))alternatives++;
+       if(m.scrollWidth>m.clientWidth+2)failures.push({id:item.id,label:'modal scroll',scroll:m.scrollWidth,client:m.clientWidth});
+       m.close();
+     }
+     // Missing source and deliberately long words are defensive cases not in the catalogue.
+     const record=data[76],previous={...record};Object.assign(record,{source:'',age:'уточнить',registration:'Уточнить '+ 'длинныйтекст'.repeat(30)});
+     detail(76);const m=$('modal');for(const e of m.querySelectorAll('.warn,.detail-facts'))check(e,m.getBoundingClientRect(),'missing source/long text',76);m.close();Object.assign(record,previous);
+     return {failures,warnings,alternatives,events:data.filter(Boolean).length};
+   });
+   assert.deepEqual(detailAudit.failures,[],'card detail audit '+JSON.stringify(detailAudit.failures));assert.equal(detailAudit.events,expected);assert.ok(detailAudit.warnings>0);
+   await page.evaluate(()=>{selectDay(33);detail(76)});
+   assert.match(await page.locator('#modal').innerText(),/Умный город/);
+   assert.equal(await page.locator('.detail-facts .warn').innerText(),'Возраст: уточнить перед визитом');
+   assert.equal(await page.locator('.detail-prices .price-single').count(),1);
+   const duplicateAlternatives=await page.locator('.detail-disclosure').last().evaluate(e=>{e.open=true;const labels=[...e.querySelectorAll('li')].map(x=>x.textContent);e.open=false;return labels.length-new Set(labels).size});
+   assert.equal(duplicateAlternatives,0);
+   if(process.env.SCREENSHOT_DIR){await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,width+'-detail.png')});await page.locator('.detail-facts').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,width+'-warning.png')})}
+   await page.locator('#modal button[aria-label="Закрыть"]').click();await day(32).click();
+   console.log('DETAIL AUDIT',width,JSON.stringify(detailAudit));
    const rail=page.locator('#date-rail');
    await page.getByRole('button',{name:'Следующая неделя'}).click();
    await page.waitForFunction(()=>Math.round(document.querySelector('#date-rail').scrollLeft/document.querySelector('#date-rail').clientWidth)===2);
@@ -53,6 +82,19 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
    await page.locator('#options summary').click();
    // All dates, venue group, compact component and comparison.
    await page.getByRole('button',{name:'Весь период',exact:true}).click();
+   const listAudit=await page.evaluate(()=>{
+     const failures=[];let cards=0;
+     for(const g of document.querySelectorAll('.event-group'))g.open=true;
+     for(const el of document.querySelectorAll('.entry,.event-group,.session-row')){
+       cards++;const r=el.getBoundingClientRect();
+       for(const child of el.querySelectorAll('.open-event,.copy strong,.actions button,.event-chevron,.session-open,.session-actions button')){
+         const c=child.getBoundingClientRect();if(c.width&&(c.right>r.right+1||c.left<r.left-1))failures.push({label:child.className||child.tagName,overflow:c.right-r.right});
+       }
+     }
+     for(const g of document.querySelectorAll('.event-group'))g.open=false;
+     return {cards,failures};
+   });
+   assert.ok(listAudit.cards>=expected);assert.deepEqual(listAudit.failures,[],'list audit '+JSON.stringify(listAudit));
    const repeated=page.locator('.event-group').filter({hasText:'Реактивный снеговик'});assert.equal(await repeated.count(),1);await repeated.locator('summary').click();assert.equal(await repeated.locator('.session-row').count(),2);assert.equal(await repeated.locator('button[onclick="detail(27)"]').count(),1);assert.equal(await repeated.locator('button[onclick="detail(28)"]').count(),1);await fit();
    if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,width+'-grouped.png')})}
    await page.getByRole('button',{name:'По местам',exact:true}).click();
