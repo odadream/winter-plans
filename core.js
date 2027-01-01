@@ -11,10 +11,10 @@ const $=id=>document.getElementById(id),paths=[
 'M5 18V6Q5 3 12 3T19 6V18ZM5 12H19M9 15H9.2M15 15H15.2M8 18L5 22M16 18L19 22',
 'M12 22Q-3 6 12 2Q27 6 12 22ZM12 12A3 3 0 1 0 11.99 12',
 'M5 5L19 19M5 19L19 5',
-'M5 12l4 4L19 6','M15 5l-7 7 7 7','M9 5l7 7-7 7','M5 9l7 7 7-7','M12 5v14M5 12h14','M5 12h14','M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 11-2l3 4M4 15l3 4a7 7 0 0 0 11-2','M3 15h8l2-8 5 1 2 5-3 3H3zM3 20H20','M3 20l17-4M10 4l4 4-3 5 7 3M14 8l5-3M9 4h.1','M6 21h12M8 17c-3-4 3-5 0-9M12 17c-3-4 3-5 0-13M16 17c-3-4 3-5 0-9']
+'M5 12l4 4L19 6','M15 5l-7 7 7 7','M9 5l7 7-7 7','M5 9l7 7 7-7','M12 5v14M5 12h14','M5 12h14','M3 11a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 13a9 9 0 0 1-15 6.7L3 16M3 21v-5h5','M3 15h8l2-8 5 1 2 5-3 3H3zM3 20H20','M3 20l17-4M10 4l4 4-3 5 7 3M14 8l5-3M9 4h.1','M6 21h12M8 17c-3-4 3-5 0-9M12 17c-3-4 3-5 0-13M16 17c-3-4 3-5 0-9']
 const glyph={check:12,left:13,right:14,down:15,plus:16,minus:17,refresh:18,rink:19,slope:20,bath:21};
 const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[typeof n==='string'?glyph[n]:n]+'"/></svg>'
-$('brand').innerHTML=icon(0)+'Зимние планы';$('refresh-events').innerHTML=icon('refresh')
+$('brand').innerHTML=icon(0)+'Зимние планы';$('refresh-events').innerHTML='<span>Обновить</span>'+icon('refresh')
 const cats=['Музеи','Городские события','Мультимедиа','Мастерские','Золотое кольцо','Вузы','ЦМИТ','Кванториумы']
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validTime=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
@@ -36,7 +36,7 @@ function setRecords(rows){validateRows(rows);data.length=0;for(const x of rows)d
 try{if(snapshot?.rows){setRecords(snapshot.rows);lastSync=Number(snapshot.time)||0}}catch{snapshot=null}
 const stamp=t=>new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function refreshEvents(){
- if(isRefreshing)return;isRefreshing=true;let msg=$('sync'),button=$('refresh-events');if(button)button.disabled=true;msg.textContent='Обновляем афишу…';
+ if(isRefreshing)return;isRefreshing=true;let msg=$('sync'),button=$('refresh-events');if(button){button.disabled=true;button.setAttribute('aria-busy','true')}msg.textContent='Обновляем афишу…';
  try{
   const endpoint=window.WINTER_CONFIG?.catalogEndpoint;
   const fetchCatalog=async(url,remote)=>{const res=await fetch(url,{cache:remote?'no-store':'no-cache',signal:AbortSignal.timeout(6000),credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('HTTP '+res.status);const obj=await res.json();if(obj.schema!==1||!Array.isArray(obj.events)||!obj.events.length||!Number.isFinite(Date.parse(obj.updated_at)))throw Error('Некорректный каталог');validateRows(obj.events);return {result:obj,remote}};
@@ -45,7 +45,7 @@ async function refreshEvents(){
   if(result.schema!==1)throw Error('Версия каталога не поддерживается');const incomingStamp=Date.parse(result.updated_at);if(!Number.isFinite(incomingStamp))throw Error('Нет даты каталога');if(loaded&&incomingStamp<lastSync){msg.textContent='Сохранена более свежая афиша · '+data.filter(Boolean).length+' событий · данные '+stamp(lastSync)+' МСК';return}const rows=result.events,changed=!loaded||JSON.stringify(rows)!==JSON.stringify(data.filter(Boolean));setRecords(rows);lastSync=incomingStamp;
   try{localStorage.setItem(snapshotKey,JSON.stringify({time:lastSync,rows}))}catch{}
   msg.textContent=(navigator.onLine?(remote?'Афиша D1':'Афиша'):'Офлайн · сохранённая афиша')+' · '+rows.length+' событий · данные '+stamp(lastSync)+' МСК';if(changed)render();
- }catch(e){msg.textContent=loaded?'Нет связи · сохранённая афиша от '+stamp(lastSync)+' МСК':'Не удалось загрузить афишу. Нажмите «Обновить».';render()}finally{isRefreshing=false;if(button)button.disabled=false}
+ }catch(e){msg.textContent=loaded?'Нет связи · сохранённая афиша от '+stamp(lastSync)+' МСК':'Не удалось загрузить афишу. Нажмите «Обновить».';render()}finally{isRefreshing=false;if(button){button.disabled=false;button.removeAttribute('aria-busy')}}
 }
 let noticeTimer;
 function showPlanNotice(message){const el=$('plan-status');if(el){clearTimeout(noticeTimer);el.textContent=message;el.hidden=false;if(!/не удалось|не сохранил|не сохран/i.test(message))noticeTimer=setTimeout(()=>el.hidden=true,3200)}}

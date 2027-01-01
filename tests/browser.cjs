@@ -18,9 +18,20 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
    const day=d=>page.locator('[data-day="'+d+'"]');
    const entry=i=>page.locator('.entry').filter({has:page.locator('button[onclick="detail('+i+')"]')});
    const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('winter-plans:local:v1')||'{}'));
-   await fit();assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.2.0');
+   await fit();assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.2.1');
    assert.equal(await page.locator('nav button').count(),4);
    assert.equal(await page.locator('.ribbon button').count(),21);assert.equal(await day(32).getAttribute('aria-current'),'date');
+   const axes=await page.evaluate(()=>{
+     const cx=s=>{const r=document.querySelector(s).getBoundingClientRect();return r.x+r.width/2};
+     const inset=(s,p)=>document.querySelector(p).getBoundingClientRect().right-cx(s);
+     const r=document.querySelector('.dates').getBoundingClientRect();
+     return {filter:inset('#filter-label svg','#options'),refresh:inset('#refresh-events svg','.syncbar'),card:inset('.entry .actions button svg','.entry'),week:cx('#week-title'),center:r.x+r.width/2,footer:inset('footer summary svg','footer details')};
+   });
+   assert.ok(Math.max(axes.filter,axes.refresh,axes.card,axes.footer)-Math.min(axes.filter,axes.refresh,axes.card,axes.footer)<=2,'right control axis '+JSON.stringify(axes));
+   assert.ok(Math.abs(axes.week-axes.center)<=1,'week title center '+JSON.stringify(axes));
+   assert.match(await page.locator('#refresh-events').innerText(),/Обновить/);
+   assert.equal(await page.locator('#refresh-events').getAttribute('aria-busy'),null);
+   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,width+'-alignment.png')})}
    const rail=page.locator('#date-rail');
    await page.getByRole('button',{name:'Следующая неделя'}).click();
    await page.waitForFunction(()=>Math.round(document.querySelector('#date-rail').scrollLeft/document.querySelector('#date-rail').clientWidth)===2);

@@ -47,9 +47,9 @@ function dateStrip(rows) {
    return `<button data-day="${d}" class="density-${level}" aria-pressed="${d===day}" aria-current="${d===today?'date':'false'}" aria-label="${label}, вариантов ${count}, в плане ${planned}${d===today?', сегодня':''}" onclick="selectDay(${d})"><span class="weekday">${label.split(', ')[1]}</span><strong>${d>31?d-31:d}</strong><i>${planned?icon('check'):''}${count}</i></button>`;
  }).join('')+'</div>').join('');
  return `<div class="dates" aria-label="Календарь">
-  <div class="weekbar"><button id="week-prev" aria-label="Предыдущая неделя" onclick="moveWeek(-1)" ${week===0?'disabled':''}>${icon('left')}</button><b id="week-title">${weekLabel(week)}</b><button id="week-next" aria-label="Следующая неделя" onclick="moveWeek(1)" ${week===lastWeek?'disabled':''}>${icon('right')}</button>${days.some(([d])=>d===today)?btn('Сегодня','selectDay('+today+')',today===day):''}</div>
+  <div class="weekbar"><button id="week-prev" aria-label="Предыдущая неделя" onclick="moveWeek(-1)" ${week===0?'disabled':''}>${icon('left')}</button><b id="week-title">${weekLabel(week)}</b><button id="week-next" aria-label="Следующая неделя" onclick="moveWeek(1)" ${week===lastWeek?'disabled':''}>${icon('right')}</button></div>
   <div id="date-rail" class="date-rail" tabindex="0" aria-label="Недели: прокрутите влево или вправо">${pages}</div>
-  <div class="date-scope">${btn('Весь период','selectDay(0)',day===0)}${btn('Без даты','selectDay(-1)',day===-1)}</div>
+  <div class="date-scope">${days.some(([d])=>d===today)?btn('Сегодня','selectDay('+today+')',today===day):''}${btn('Весь период','selectDay(0)',day===0)}${btn('Без даты','selectDay(-1)',day===-1)}</div>
  </div>`;
 }
 function mountDateRail(){

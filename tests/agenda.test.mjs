@@ -6,12 +6,12 @@ import {readFileSync} from 'node:fs';
 function agenda() {
   const nodes=new Map();
   function element(id) {
-    if(!nodes.has(id)) nodes.set(id,{innerHTML:'',addEventListener(){}});
+    if(!nodes.has(id)) nodes.set(id,{innerHTML:'',addEventListener(){},setAttribute(){},removeAttribute(){}});
     return nodes.get(id);
   }
   const storage=new Map();
   const env=vm.createContext({
-    document:{getElementById:element,querySelector:element,querySelectorAll:()=>[],addEventListener(){}},
+    document:{getElementById:element,querySelector:element,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},removeAttribute(){}},
     window:{scrollTo(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
     URL,AbortSignal,setTimeout:()=>0,clearTimeout:()=>{},fetch:()=>new Promise(()=>{}),
     Date:class extends Date {constructor(value='2027-01-01T22:00:00Z'){super(value)}}
