@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,3 +13,6 @@ jobs:
       - run: npm run validate && npm test
       - run: for f in config.js core.js map.js winter-places.js plan.js app.js pwa.js sw.js; do node --check "$f"; done
       - run: node scripts/catalog-to-d1.mjs > /tmp/catalog.sql
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser.cjs

@@ -1,42 +1,70 @@
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
-const expected=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../data/catalog.json'),'utf8')).events.length;
-const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'application/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'};
-const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local'),prefix='/winter-plans/';if(!u.pathname.startsWith(prefix)){res.writeHead(404);res.end();return}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length)||'index.html'));if(!file.startsWith(root+'/')||!fs.existsSync(file)){res.writeHead(404);res.end();return}res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(fs.readFileSync(file))});
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/winter-plans/';let browser;
- try{browser=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox']});
- for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
-  const ctx=await browser.newContext({viewport,acceptDownloads:true,isMobile:viewport.width<500,hasTouch:viewport.width<500});await ctx.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  await page.goto(url);await page.waitForFunction(n=>document.querySelector('#sync')?.textContent.includes(n+' событий'),expected);
-  assert.equal(await page.evaluate(()=>data.filter(Boolean).length),expected);
-  assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.0.1');
-  // Venue groups rather than duplicated cards; open museum group.
-  const venue=page.locator('details.venue-group').filter({hasText:'Новорязанская'}).first();await venue.waitFor();await venue.locator('summary').click();
-  assert.ok(await venue.locator('.session-list').count()>0);assert.ok((await venue.innerText()).includes('Маршрут по истории'));
-  // Calendar uses official date ranges and individual published sessions.
-  await page.getByRole('button',{name:'Календарь',exact:true}).click();
-  const day=page.locator('.cal button').filter({hasText:'26'}).first();await day.click();assert.ok((await page.locator('#view').innerText()).includes('26 дек'));
-  assert.ok(await page.locator('#view').getByText(/Светящийся город/).count()>0);
-  // Add a published session via detail form and choose local visit date/date/time.
-  await page.evaluate(()=>detail(53));
-  await page.locator('#visit-form input[name=registered]').check();await page.locator('#visit-form').getByRole('button',{name:'Сохранить в мой план'}).click();
-  await page.getByText('Мой план на устройстве').waitFor();
-  assert.ok((await page.locator('#view').innerText()).includes('Светящийся город'));assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('winter-plans:local:v1')).plan),[53]);
-  const downloadWait=page.waitForEvent('download');await page.getByRole('button',{name:'Скачать план',exact:true}).click();const download=await downloadWait;assert.equal(download.suggestedFilename(),'winter-plans-backup.json');
-  const backup=JSON.parse(fs.readFileSync(await download.path(),'utf8'));assert.deepEqual(backup.plan,[53]);assert.deepEqual(backup.done,[53]);
-  // Explicit local import using older compatible JSON.
-  page.once('dialog',d=>d.accept());
-  await page.locator('#plan-file').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({plan:[44],done:[],edit:{44:{d:26,a:'11:30',b:'12:30'}},n:4}))});
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('winter-plans:local:v1')).plan[0]===44);
-  await page.getByRole('button',{name:'Карта',exact:true}).click();await page.locator('#map-canvas').waitFor();await page.waitForFunction(()=>document.querySelectorAll('.map-pin').length>0);
-  await page.getByRole('button',{name:'Катки · склоны · бани'}).click();await page.waitForFunction(()=>document.querySelectorAll('.map-pin').length>0);
-  assert.ok(await page.evaluate(()=>winterPlaces.length)>0);
-  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{timeout:15000});
-  await ctx.setOffline(true);await page.reload();await page.waitForFunction(n=>document.querySelector('#sync')?.textContent.includes(n+' событий'),expected);
-  await page.getByRole('button',{name:/Мой план/}).click();assert.ok((await page.locator('#view').innerText()).includes('Учёная семейка'));
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
-  if(process.env.SCREENSHOT&&viewport.width===390)await page.screenshot({path:process.env.SCREENSHOT,fullPage:false});
-  assert.deepEqual(errors,[]);await ctx.close();console.log('PASS',viewport.width,'venue/calendar/save/export/import/map/offline')
- }
+const root=path.resolve(__dirname,'..'),catalog=JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'utf8')),expected=catalog.events.length;
+const types={'.html':'text/html','.js':'application/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'};
+const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local'),prefix='/winter-plans/';if(!u.pathname.startsWith(prefix)){res.writeHead(404);return res.end()}const file=path.resolve(root,decodeURIComponent(u.pathname.slice(prefix.length)||'index.html'));if(!file.startsWith(root+'/')||!fs.existsSync(file)){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});res.end(fs.readFileSync(file))});
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/winter-plans/';let browser;
+ try{
+  browser=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
+  for(const width of [320,390,428,1280]){
+   const ctx=await browser.newContext({viewport:{width,height:844},acceptDownloads:true,isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce'});
+   const outside=[],errors=[];
+   await ctx.route('**/*',route=>{const req=route.request();if(req.url().startsWith(url))return route.continue();outside.push({method:req.method(),body:req.postData()});return route.abort()});
+   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
+   await page.clock.install({time:new Date('2027-01-01T12:00:00Z')});
+   await page.goto(url);await page.waitForFunction(n=>document.querySelector('#sync')?.textContent.includes(n+' событий'),expected);
+   const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+width);
+   const day=d=>page.locator('[data-day="'+d+'"]');
+   const entry=i=>page.locator('.entry').filter({has:page.locator('button[onclick="detail('+i+')"]')});
+   const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('winter-plans:local:v1')||'{}'));
+   await fit();assert.equal(await page.evaluate(()=>window.WINTER_CONFIG.version),'1.1.1');
+   assert.equal(await page.locator('nav button').count(),4);
+   assert.equal(await page.locator('.ribbon button').count(),7);assert.equal(await day(32).getAttribute('aria-current'),'date');
+   await page.getByRole('button',{name:'Следующая неделя'}).click();assert.equal(await day(39).getAttribute('aria-pressed'),'true');
+   await page.getByRole('button',{name:'Предыдущая неделя'}).click();assert.equal(await day(32).getAttribute('aria-pressed'),'true');
+   await page.locator('.weekbar button[aria-expanded]').click();assert.equal(await page.locator('.ribbon button').count(),21);
+   await day(35).click();await page.locator('.weekbar button[aria-expanded]').click();await fit();
+   // Public recurring date vs one locally saved visit.
+   const recurring=catalog.events.find(x=>x.id===18);assert.ok(recurring?.range_end);
+   await entry(18).locator('button[onclick="plan(18)"]').click();assert.deepEqual((await state()).plan,[18]);assert.equal((await state()).edit[18].d,35);
+   await day(36).click();await entry(18).waitFor();assert.match(await entry(18).innerText(),/В плане: 4 янв/);
+   assert.match(await day(35).getAttribute('aria-label'),/в плане 1/);assert.match(await day(36).getAttribute('aria-label'),/в плане 0/);
+   await entry(18).locator('button[onclick="plan(18)"]').click();await page.locator('#modal').waitFor();assert.deepEqual((await state()).plan,[18]);assert.equal(await page.locator('#visit-form select[name=d]').inputValue(),'35');
+   await page.locator('#modal button[aria-label="Закрыть"]').click();
+   await page.locator('#options summary').click();await page.getByRole('button',{name:'Технологии',exact:true}).click();await fit();await page.getByRole('button',{name:'Сбросить',exact:true}).click();
+   await page.locator('#options summary').click();
+   // All dates, venue group, compact component and comparison.
+   await page.getByLabel('Даты афиши').selectOption('0');
+   await page.getByRole('button',{name:'По местам',exact:true}).click();
+   const venue=page.locator('details.venue-group').filter({hasText:'Новорязанская'}).first();await venue.waitFor();
+   if(!await venue.evaluate(e=>e.open))await venue.locator('summary').click();
+   assert.ok(await venue.locator('.entry').count()>1);await fit();
+   await page.getByRole('button',{name:'По времени',exact:true}).click();
+   await entry(44).locator('button[onclick="pick(44)"]').click();await entry(53).locator('button[onclick="pick(53)"]').click();
+   await page.locator('#comp').click();assert.match(await page.locator('#modal').innerText(),/Учёная семейка/);assert.match(await page.locator('#modal').innerText(),/Светящийся город/);await fit();
+   await page.locator('#modal button[aria-label="Закрыть"]').click();
+   await entry(53).locator('.open-event').click();await page.locator('#modal button').filter({hasText:'В мой план'}).first().click();
+   await page.locator('#visit-form input[name=registered]').check();
+   await page.locator('#visit-form button[type=submit]').click();
+   assert.deepEqual((await state()).plan,[18,53]);assert.deepEqual((await state()).done,[53]);await fit();
+   assert.equal(await page.locator('nav button[aria-pressed=true]').getAttribute('aria-label'),'Мой план 2');
+   await page.locator('.family-sync summary').click();
+   const dw=page.waitForEvent('download');await page.getByRole('button',{name:'Скачать план',exact:true}).click();const dl=await dw;
+   assert.equal(dl.suggestedFilename(),'winter-plans-backup.json');const backup=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));assert.deepEqual(backup.plan,[18,53]);
+   const fixture={plan:[44],done:[],edit:{44:{d:26,a:'11:30',b:'12:30'}},n:4};
+   const importFixture=async accept=>{page.once('dialog',d=>accept?d.accept():d.dismiss());await page.locator('#plan-file').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});};
+   await importFixture(false);await page.waitForFunction(()=>!document.querySelector('#plan-file').value);assert.deepEqual((await state()).plan,[18,53]);
+   await importFixture(true);await page.waitForFunction(()=>JSON.parse(localStorage.getItem('winter-plans:local:v1')).plan[0]===44);
+   await page.getByRole('button',{name:'Карта',exact:true}).click();await page.locator('#map-canvas').waitFor();await page.waitForFunction(()=>document.querySelectorAll('.map-pin').length>0);await fit();
+   await page.getByRole('button',{name:'Катки · склоны · бани'}).click();await page.waitForFunction(()=>document.querySelectorAll('.map-pin').length>0);await fit();
+   await page.getByRole('button',{name:'Заранее',exact:true}).click();await fit();
+   await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:20000});
+   await ctx.setOffline(true);await page.reload();await page.waitForFunction(n=>document.querySelector('#sync')?.textContent.includes(n+' событий'),expected);
+   await page.getByRole('button',{name:/Мой план/}).click();assert.match(await page.locator('#view').innerText(),/Учёная семейка/);assert.deepEqual((await state()).plan,[44]);await fit();
+   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,width+'-plan-offline.png')})}
+   assert.deepEqual(errors,[]);assert.ok(outside.every(r=>r.method==='GET'&&!r.body),'no private plan writes outside the device');await ctx.close();
+   console.log('PASS',width,'agenda/week/group/scope/visit/compare/import-export/map/offline/privacy');
+  }
  }finally{if(browser)await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
