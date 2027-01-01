@@ -351,3 +351,4 @@ details>summary::-webkit-details-marker{display:none}
 .map-legend summary{min-height:36px;display:flex;justify-content:space-between;font-size:12px;color:var(--quiet)}
 .map-legend .map-key{margin:3px 0 8px}
 .actions button:first-child[aria-pressed=true] svg{fill:none;stroke-width:2.4}
+.result-head .scope-label{font-weight:600;color:var(--accent);font-size:12px;letter-spacing:0}

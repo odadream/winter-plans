@@ -133,7 +133,7 @@ function render() {
   const group=tab===0&&byVenue;
   const eventGroups=groupEvents(a);
   const content=group?agendaCards(a):tab===0?eventGroups.map(eventGroup).join(''):a.map(compactRow).join('');
-  $('view').innerHTML=`<div class="line wrap result-head"><h2 aria-live="polite">${title} <span class="count">${tab===0?eventGroups.length:a.length}</span></h2>
+  $('view').innerHTML=`<div class="line wrap result-head"><h2 aria-live="polite">${title}${tab===0&&day>0?' <small class="scope-label">'+date(day).split(',')[0]+'</small>':''} <span class="count">${tab===0?eventGroups.length:a.length}</span></h2>
     ${tab===0?btn(group?'По времени':'По местам','byVenue=!byVenue;render()',group):''}${tab===0?'':picker}</div>
     ${html}${a.length?'<div class="'+(group?'entries grouped-entries':'entries')+'">'+content+'</div>':'<div class="empty">'+empty+'</div>'}${tab===3?localPanel():''}`;
   decorateSummaries($('view'));
