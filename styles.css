@@ -354,17 +354,17 @@ details>summary::-webkit-details-marker{display:none}
 .result-head .scope-label{font-weight:600;color:var(--accent);font-size:12px;letter-spacing:0}
 
 /* Consistent control axis: 24 CSS px from the outer panel edge. */
-:root{--control-size:44px;--control-axis:24px;--control-icon:18px;--panel-pad:14px;--panel-gap:8px}
+:root{--control-size:44px;--control-axis:24px;--control-icon:18px;--panel-pad:calc(var(--control-axis) - var(--control-icon) / 2 - 1px);--panel-gap:8px}
 #options>summary,footer details>summary,.venue-group>summary{padding-inline:var(--panel-pad)}
 #options>summary svg,.summary-chevron svg,.venue-chevron svg{width:var(--control-icon);height:var(--control-icon)}
 .syncbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--panel-gap);min-height:var(--control-size);margin-block:var(--panel-gap)}
 .syncbar #sync{min-width:0;line-height:1.35}
-.syncbar #refresh-events{width:auto;min-width:var(--control-size);min-height:var(--control-size);padding:0 15px 0 8px;gap:6px;margin:0;color:var(--accent);font-size:12px;white-space:nowrap}
+.syncbar #refresh-events{width:auto;min-width:var(--control-size);min-height:var(--control-size);padding:0 calc(var(--control-axis) - var(--control-icon) / 2) 0 8px;gap:6px;margin:0;color:var(--accent);font-size:12px;white-space:nowrap}
 .syncbar #refresh-events svg{width:var(--control-icon);height:var(--control-icon)}
 .syncbar #refresh-events[aria-busy=true]{color:var(--quiet);opacity:.82;cursor:progress}
 .syncbar #refresh-events[aria-busy=true] svg{animation:refresh-spin 1.1s linear infinite}
 @keyframes refresh-spin{to{transform:rotate(360deg)}}
-.weekbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:0;margin-inline:calc(2px - 6px)}
+.weekbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:0;margin-inline:-9px}
 .weekbar #week-title{margin:0;text-align:center;font-size:14px}
 .weekbar button{width:44px;height:44px;margin:0!important;padding:0}
 .date-rail{scrollbar-width:none}
@@ -394,3 +394,5 @@ footer #install{margin-left:auto;min-height:44px}
  .syncbar #refresh-events{font-size:12px;padding-left:5px;gap:4px}
  .date-scope button{font-size:11px}
 }
+
+@media(prefers-reduced-motion:reduce){.syncbar #refresh-events[aria-busy=true] svg{animation:none}}

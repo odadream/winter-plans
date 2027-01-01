@@ -25,9 +25,9 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
      const cx=s=>{const r=document.querySelector(s).getBoundingClientRect();return r.x+r.width/2};
      const inset=(s,p)=>document.querySelector(p).getBoundingClientRect().right-cx(s);
      const r=document.querySelector('.dates').getBoundingClientRect();
-     return {filter:inset('#filter-label svg','#options'),refresh:inset('#refresh-events svg','.syncbar'),card:inset('.entry .actions button svg','.entry'),week:cx('#week-title'),center:r.x+r.width/2,footer:inset('footer summary svg','footer details')};
+     return {filter:inset('#filter-label svg','#options'),refresh:inset('#refresh-events svg','.syncbar'),card:inset('.entry .actions button svg','.entry'),week:cx('#week-title'),center:r.x+r.width/2,footer:inset('footer summary svg','footer details'),arrow:inset('#week-next svg','.dates')};
    });
-   assert.ok(Math.max(axes.filter,axes.refresh,axes.card,axes.footer)-Math.min(axes.filter,axes.refresh,axes.card,axes.footer)<=2,'right control axis '+JSON.stringify(axes));
+   assert.ok(Math.max(axes.filter,axes.refresh,axes.card,axes.footer,axes.arrow)-Math.min(axes.filter,axes.refresh,axes.card,axes.footer,axes.arrow)<=2,'right control axis '+JSON.stringify(axes));
    assert.ok(Math.abs(axes.week-axes.center)<=1,'week title center '+JSON.stringify(axes));
    assert.match(await page.locator('#refresh-events').innerText(),/Обновить/);
    assert.equal(await page.locator('#refresh-events').getAttribute('aria-busy'),null);
