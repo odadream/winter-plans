@@ -13,15 +13,6 @@ const $=id=>document.getElementById(id),paths=[
 'M5 5L19 19M5 19L19 5']
 const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[n]+'"/></svg>'
 $('brand').innerHTML=icon(0)+'Зимние планы'
-const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-$('hero').innerHTML=`<svg viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg"><defs><g id="tree"><path fill="#174a86" d="M0 0L-14 40H-8L-23 74H-13L-31 110H31L13 74H23L8 40H14Z"/><path fill="#fff" d="M0 0L-14 40L0 29L14 40ZM-8 40L-23 74L0 60L23 74L8 40L12 57L0 50L-13 57Z"/></g></defs><circle cx="441" cy="82" r="56" fill="#ffcf83"/>${seq(18,i=>'<rect fill="#b9d6f6" x="'+(110+i*34)+'" y="'+(80+i*47%70)+'" width="40" height="115"/>')}
-<path fill="#fff" d="M0 220Q160 146 360 164T660 138V220Z"/>
-<g transform="translate(294 15)"><path fill="#c74a3b" d="M-25 155V67H25V155Z"/><path fill="#175282" d="M-25 67L0 8L25 67Z"/><path fill="#e94932" d="M0 0L6 15L-9 5H9L-6 15Z"/><circle cy="90" r="18" fill="#193c64" stroke="#ffd076" stroke-width="3"/><path stroke="white" stroke-width="2" d="M0 78V90L9 94"/></g>
-${[395,478,435].map((x,i)=>'<g transform="translate('+x+' '+[100,92,57][i]+')"><rect x="-20" width="40" height="100" fill="#fff"/><path d="M-21 77V0H21V77M0 77V0" fill="none" stroke="#cf4335" stroke-width="9"/><path d="M-17 0Q-40 -26 0 -49Q40 -26 17 0Z" fill="'+['#1977ab','#eb5736','#164687'][i]+'"/><path d="M-15 -4Q5 -10 3 -44M0 -3Q22 -18 13 -33" stroke="white" fill="none" stroke-width="5"/><circle cy="-49" r="4" fill="#ee9928"/></g>').join('')}
-<path fill="#92b9e8" d="M54 220Q248 128 440 165T660 138V220Z"/>
-${[ [210,75,1],[142,122,.8],[534,79,1],[605,16,1.8],[656,95,1.1],[95,166,.55]].map(([x,y,s])=>'<use href="#tree" transform="translate('+x+' '+y+') scale('+s+')"/>').join('')}
-<path fill="white" d="M0 220Q125 176 274 192T660 179V220Z"/>
-<g transform="translate(320 142) rotate(-3)"><path d="M45 0L70 -21L95 0" fill="none" stroke="#183d65" stroke-width="3"/><rect width="146" height="54" rx="12" fill="#ed4939"/><rect width="146" height="6" rx="3" fill="white"/>${seq(7,i=>'<rect x="'+(6+20*i)+'" y="10" width="15" height="22" rx="3" fill="#ffe5a0"/>')}<path stroke="white" stroke-width="4" d="M0 39H146"/><circle cx="23" cy="54" r="6" fill="#183d65"/><circle cx="122" cy="54" r="6" fill="#183d65"/></g>${seq(80,i=>'<circle fill="white" cx="'+(55+i*163%605)+'" cy="'+(i*67%215)+'" r="'+(1+i%3*.65)+'"/>')}</svg><div><b class="row">${icon(10)} Москва и окрестности</b><h1>Семейные каникулы</h1><span class="row">${icon(2)} 21 декабря 2026 — 10 января 2027</span></div>`
 const cats=['Музеи','Городские события','Мультимедиа','Мастерские','Золотое кольцо','Вузы','ЦМИТ','Кванториумы']
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validTime=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);

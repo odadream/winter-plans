@@ -1,0 +1,59 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+
+function agenda() {
+  const nodes=new Map();
+  function element(id) {
+    if(!nodes.has(id)) nodes.set(id,{innerHTML:''});
+    return nodes.get(id);
+  }
+  const storage=new Map();
+  const env=vm.createContext({
+    document:{getElementById:element,querySelector:element,querySelectorAll:()=>[],addEventListener(){}},
+    window:{scrollTo(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
+    URL,AbortSignal,fetch:()=>new Promise(()=>{}),
+    Date:class extends Date {constructor(value='2027-01-01T22:00:00Z'){super(value)}}
+  });
+  const run=code=>vm.runInContext(code,env);
+  for(const name of ['core','winter-places','map','plan','app']) run(readFileSync(name+'.js','utf8'));
+  const base={category:'Музеи',place:'Музей',name:'Выставка',date:'2027-01-02',price3:0,price4:0};
+  env.rows=[{...base,id:0,technology:true,range_start:base.date,range_end:'2027-01-10'},
+    {...base,id:2,name:'Концерт',date:'2027-01-03',registration:'По записи'},
+    {...base,id:5,date:null,name:'Парк'}];
+  run('setRecords(rows);render()');
+  return {run,html:id=>element(id).innerHTML};
+}
+
+test('one agenda, Moscow day, three weeks, filtered counts and undated events',()=>{
+  const {run,html}=agenda();
+  assert.equal(run('day'),33);
+  assert.equal(html('nav').match(/<button/g).length,4);
+  assert.equal(html('dates').match(/data-day=/g).length,7);
+  run('expanded=true;selectDay(34)');
+  assert.equal(html('dates').match(/data-day=/g).length,21);
+  assert.match(html('view'),/Концерт/);
+  run('fil=[1];render()');
+  assert.doesNotMatch(html('view'),/Концерт/);
+  assert.match(html('dates'),/3 янв, вс, вариантов 1/);
+  run('fil=[];selectDay(-1)');
+  assert.match(html('view'),/Парк/);
+  assert.doesNotMatch(html('view'),/Выставка/);
+});
+
+test('plan, comparison and filters survive navigation with a recurring event',()=>{
+  const {run,html}=agenda();
+  run('fil=[1];selectDay(41);plan(0);pick(0);switchTab(3)');
+  assert.equal(run('loadState().edit[0].d'),41);
+  assert.match(html('view'),/10 янв/);
+  run('switchTab(2)');
+  assert.match(html('view'),/Концерт/);
+  run('switchTab(0)');
+  assert.equal(run('day'),41);
+  assert.equal(run('fil[0]'),1);
+  assert.equal(run('cmp[0]'),0);
+  assert.match(html('dates'),/✓ 1/);
+  run('byVenue=true;render()');
+  assert.match(html('view'),/Выставка/);
+});
