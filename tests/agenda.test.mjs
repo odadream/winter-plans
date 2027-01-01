@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 function agenda() {
   const nodes=new Map();
   function element(id) {
-    if(!nodes.has(id)) nodes.set(id,{innerHTML:''});
+    if(!nodes.has(id)) nodes.set(id,{innerHTML:'',addEventListener(){}});
     return nodes.get(id);
   }
   const storage=new Map();
@@ -30,8 +30,8 @@ test('one agenda, Moscow day, three weeks, filtered counts and undated events',(
   const {run,html}=agenda();
   assert.equal(run('day'),33);
   assert.equal(html('nav').match(/<button/g).length,4);
-  assert.equal(html('dates').match(/data-day=/g).length,7);
-  run('expanded=true;selectDay(34)');
+  assert.equal(html('dates').match(/data-day=/g).length,21);
+  run('selectDay(34)');
   assert.equal(html('dates').match(/data-day=/g).length,21);
   assert.match(html('view'),/Концерт/);
   run('fil=[1];render()');
@@ -53,7 +53,7 @@ test('plan, comparison and filters survive navigation with a recurring event',()
   assert.equal(run('day'),41);
   assert.equal(run('fil[0]'),1);
   assert.equal(run('cmp[0]'),0);
-  assert.match(html('dates'),/✓ 1/);
+  assert.match(html('dates'),/в плане 1/);
   run('byVenue=true;render()');
   assert.match(html('view'),/Выставка/);
 });
@@ -61,7 +61,7 @@ test('plan, comparison and filters survive navigation with a recurring event',()
 
 test('recurring event remains visible on every public day while plan marker belongs to visit date',()=>{
  const {run,html}=agenda();
- run('selectDay(41);plan(0);expanded=true;selectDay(34)');
+ run('selectDay(41);plan(0);selectDay(34)');
  assert.match(html('view'),/Выставка/);
  assert.match(html('dates'),/10 янв, вс, вариантов 1, в плане 1/);
  assert.match(html('dates'),/3 янв, вс, вариантов 2, в плане 0/);
@@ -71,4 +71,18 @@ test('recurring event remains visible on every public day while plan marker belo
  run('selectDay(41)');assert.match(html('view'),/Выставка/);
  run('switchTab(0);byVenue=true;selectDay(34)');
  assert.match(html('view'),/class="entry"/);
+});
+
+test('same event across days is grouped, without merging sessions or different venues',()=>{
+ const {run,html}=agenda();
+ run("setRecords([{...rows[1],id:2},{...rows[1],id:7,date:'2027-01-04'},{...rows[1],id:8,place:'Другой музей'}]);selectDay(0)");
+ assert.equal(run('groupEvents(all(false)).length'),2);
+ assert.equal(run('groupEvents(all(false))[0].length'),2);
+ assert.match(html('view'),/class="event-group"/);
+ assert.match(html('view'),/detail\(2\)/);
+ assert.match(html('view'),/detail\(7\)/);
+ assert.match(html('view'),/detail\(8\)/);
+ run('selectDay(35)');
+ assert.doesNotMatch(html('view'),/detail\(2\)/);
+ assert.match(html('view'),/detail\(7\)/);
 });
